@@ -1,6 +1,7 @@
 # EG Engenharia e Construção — site institucional
 
-Site estático de `egenharia.com.br`, publicado pelo GitHub Pages. Substitui o
+Site estático de `egenharia.com.br`, servido pela VPS própria (Coolify + nginx).
+Até 11/2026 era publicado pelo GitHub Pages, que nunca emitiu o HTTPS do domínio. Substitui o
 tema WordPress [`eg-tema-erika-barros`](https://github.com/engerika/eg-tema-erika-barros),
 que rodava na VPS: sem servidor, sem banco e sem assinatura. O visual segue
 o brief cinematográfico da marca (`projetodesign/brief-landing-cinematografica.md`).
@@ -14,7 +15,9 @@ o brief cinematográfico da marca (`projetodesign/brief-landing-cinematografica.
 - `site.js` — abertura, menu, revelação no scroll e vídeo do hero. Sem dependências.
 - `assets/img/`, `assets/video/` — fotos e vídeo (lista abaixo).
 - `assets/marca/` — símbolo e logotipo oficiais.
-- `CNAME` — domínio próprio do GitHub Pages. Não apagar.
+- `Dockerfile`, `deploy/nginx.conf`, `deploy/cabecalhos.conf` — como o Coolify monta e serve o site
+  (nginx; o HTTPS é do Traefik do Coolify). `www` redireciona para o domínio principal.
+- `CNAME` — sobra do GitHub Pages; pode sair quando o Pages for desligado.
 
 ## Imagens e vídeo
 
@@ -33,13 +36,14 @@ Basta salvar com o nome certo; não precisa mexer no código.
 | `assets/img/sobre.jpg` | bloco Sobre | vertical 4:5 |
 | `assets/img/contato.jpg` | fundo do contato, preso ao pé | horizontal |
 
-JPG até ~400 KB cada (o GitHub Pages não comprime). O vídeo não carrega para
+JPG até ~400 KB cada (imagem não é recomprimida no servidor). O vídeo não carrega para
 quem pediu menos movimento ou economia de dados no aparelho.
 
 ## Publicar uma alteração
 
-Editar, fazer commit e push no `main`. O GitHub Pages publica sozinho em
-cerca de um minuto.
+Editar, fazer commit e push no `main`. No Coolify, o recurso do site
+reconstrói a imagem: sozinho, se o deploy automático (webhook) estiver
+ligado; senão, botão **Redeploy**. Leva cerca de um minuto.
 
 ## Ver antes de publicar
 
@@ -47,4 +51,8 @@ cerca de um minuto.
 python3 -m http.server 8000
 ```
 
-e abrir `http://localhost:8000`.
+e abrir `http://localhost:8000`. Para ver exatamente como o servidor serve:
+
+```bash
+docker build -t eg-site . && docker run --rm -p 8000:80 eg-site
+```

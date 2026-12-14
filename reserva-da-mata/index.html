@@ -115,7 +115,7 @@ let D={"units": [{"u": 41, "andar": 4, "tip": "A - 67m² - 1 Suíte + 1 Dorm. c/
 // Dados embutidos = reserva: valem só se o banco não responder.
 // A fonte é o Supabase (tabelas unidade, fachada, unidade_ponto, obra_divulgacao).
 const SUPA='https://api.egenharia.com.br';
-const ANON='';  // chave pública (anon) do Supabase — é pública por natureza
+const ANON='eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJzdXBhYmFzZSIsImlhdCI6MTc4OTUxMTc2MCwiZXhwIjo0OTQ1MTg1MzYwLCJyb2xlIjoiYW5vbiJ9.taqaT3HhgIJyua_aSNAubA9aTI9Stc0_E67YZA9jNQQ';  // chave pública (anon): o que ela vê é decidido pela RLS do banco
 const SLUG='reserva-da-mata';
 let U=new Map(D.units.map(u=>[u.u,u]));
 let P=D.pts;

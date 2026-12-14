@@ -135,7 +135,7 @@ function plans(u){
   else if(fin===6||fin===7) r=a<=13?'4a13':'14a15';
   else r='4a13';
   const fl={'4a13':'4º ao 13º','4a15':'4º ao 15º','14a15':'14º e 15º','14':'14º','15':'15º'}[r];
-  const mapa=(fin===2||fin===3)?'img/f02-03-4a15-mapa.jpg':`img/${f}-${r}-mapa.jpg`;
+  const mapa=`img/${f}-${r}-mapa.jpg`;  // localização própria de cada final
   return [[`img/${f}-${r}-2d.jpg`,`Planta 2D · final 0${fin} · ${fl}`],[`img/${f}-${r}-3d.jpg`,`Planta 3D · final 0${fin} · ${fl}`],[mapa,`Localização no pavimento · ${fl}`]];
 }
 

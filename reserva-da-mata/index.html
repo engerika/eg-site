@@ -107,7 +107,45 @@ footer p{margin:4px 0}
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Planta ampliada"><p id="lbt"></p><img id="lbi" alt=""><button id="lbx" aria-label="Fechar">×</button></div>
 <div class="edit" id="edit"><b>Modo de ajuste</b> — <span id="em">conectando ao banco…</span>
 <form id="elog" hidden><input id="eu" type="email" autocomplete="username" placeholder="e-mail" required> <input id="es" type="password" autocomplete="current-password" placeholder="senha" required> <button style="background:#f2a33a">Entrar</button></form>
-<button id="esair" hidden style="background:#444;color:#fff">Sair</button></div>
+<button id="edados" hidden style="background:#f2a33a">Dados</button> <button id="esair" hidden style="background:#444;color:#fff">Sair</button></div>
+<style>
+.dd{border:0;border-radius:14px;padding:0;width:min(1180px,calc(100vw - 24px));max-height:calc(100vh - 24px);background:var(--card);color:var(--ink)}
+.dd::backdrop{background:rgba(5,10,9,.7)}
+.dd-h{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;justify-content:space-between;padding:14px 18px;background:var(--g);color:#fff}
+.dd-h h2{margin:0;font-size:20px}
+.dd-h button{width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#111;font-size:24px;cursor:pointer}
+.dd-c{padding:16px 18px 22px}
+.dd fieldset{border:1px solid var(--line);border-radius:10px;padding:10px 14px 14px;margin:0 0 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.dd legend{font-weight:800;padding:0 6px}
+.dd label{display:block;font-size:13px;color:var(--mut)}
+.dd input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:38px;padding:4px 8px;width:100%}
+.dd input:focus{border-color:var(--g2)}
+.dd input.ok{border-color:#2e9b6a;background:light-dark(#e9f7f0,#123326)}
+.dd input.erro{border-color:#c0392b;background:light-dark(#fdecea,#3a1512)}
+.dd-f{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.dd-f input{max-width:220px}
+.dd-st{font-size:14px;color:var(--mut)}
+.dd-t{overflow:auto;border:1px solid var(--line);border-radius:10px;max-height:60vh}
+.dd table{border-collapse:collapse;width:100%;font-size:14px}
+.dd th{position:sticky;top:0;background:var(--card);text-align:left;font-size:12px;color:var(--mut);padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap;z-index:1}
+.dd td{padding:4px 6px;border-bottom:1px solid var(--line)}
+.dd td:first-child{font-weight:800;white-space:nowrap}
+.dd td input{min-height:34px;padding:2px 6px}
+.dd .n{width:92px}.dd .i{width:62px}.dd .tp{min-width:300px}
+.dd tr.av td:first-child::after{content:" ⚠";color:#c77a00}
+</style>
+<dialog class="dd" id="dados" aria-labelledby="dd-t">
+<div class="dd-h"><h2 id="dd-t">Dados do painel</h2><button id="dd-x" aria-label="Fechar">×</button></div>
+<div class="dd-c">
+<fieldset><legend>Obra</legend>
+<div><label for="o-titulo">Título</label><input id="o-titulo" data-campo="titulo" data-t="txt"></div>
+<div><label for="o-cartorio">Cartório</label><input id="o-cartorio" data-campo="cartorio" data-t="txt" placeholder="Oficial de Registro de Imóveis de Barueri/SP"></div>
+<div><label for="o-registro">Registro da incorporação</label><input id="o-registro" data-campo="registro_incorporacao" data-t="txt" placeholder="R.3 da matrícula nº 123.456"></div>
+</fieldset>
+<div class="dd-f"><input id="dd-busca" type="search" placeholder="Filtrar: unidade, andar, tipologia" aria-label="Filtrar unidades"><span class="dd-st" id="dd-st">Cada campo é salvo ao sair dele. ⚠ = área total diferente de privativa + comum.</span></div>
+<div class="dd-t"><table><thead><tr><th>Unid.</th><th>Andar</th><th>Tipologia</th><th>Á. privativa</th><th>Á. comum</th><th>Á. total</th><th>Fração ideal</th><th>Vagas</th></tr></thead><tbody id="dd-b"></tbody></table></div>
+</div>
+</dialog>
 
 <script>
 {
@@ -119,7 +157,7 @@ const ANON='eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJzdXBhYmFzZSIsImlhdCI
 const SLUG='reserva-da-mata';
 let U=new Map(D.units.map(u=>[u.u,u]));
 let P=D.pts;
-let IDS=null, podeEditar=false;            // ids do banco, para gravar
+let IDS=null, podeEditar=false, OBRA=null;            // ids do banco, para gravar
 let token=sessionStorage.getItem('eg_token')||'';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -194,11 +232,12 @@ async function carregar(){
   if(!ANON) throw new Error('chave do banco não configurada');
   const j=await api('/rest/v1/rpc/painel_divulgacao',{method:'POST',body:JSON.stringify({p_slug:SLUG})});
   if(!j) throw new Error('painel não publicado');
-  D={units:j.unidades.map(u=>({u:+u.u,andar:u.andar,tip:u.tip||'',pri:+u.pri,com:+u.com,tot:+u.tot,fr:u.fr||'',vg:u.vg}))};
+  D={units:j.unidades.map(u=>({id:u.id,u:+u.u,andar:u.andar,tip:u.tip||'',pri:+u.pri,com:+u.com,tot:+u.tot,fr:u.fr||'',vg:u.vg}))};
   U=new Map(D.units.map(u=>[u.u,u]));
   P={}; IDS={u:new Map(),f:{}};
   for(const f of j.fachadas){ P[f.codigo]=f.pontos.map(([c,x,y,id])=>{IDS.u.set(+c,id);return [+c,+x,+y];}); IDS.f[f.codigo]=f.id; }
-  podeEditar=!!j.pode_editar;
+  podeEditar=!!j.pode_editar; OBRA=j;
+  if(j.titulo){ document.querySelector('h1').textContent=j.titulo; document.title=j.titulo; }
   if(j.registro) $('#reg').textContent=`Incorporação registrada no ${j.cartorio||'Registro de Imóveis'} — ${j.registro}.`;
 }
 
@@ -215,12 +254,60 @@ async function salvar(u,x,y){
 function estadoAjuste(){
   if(!editing) return;
   const logado=!!token;
-  $('#elog').hidden=logado||!IDS; $('#esair').hidden=!logado;
+  $('#elog').hidden=logado||!IDS; $('#esair').hidden=!logado; $('#edados').hidden=!(logado&&podeEditar&&IDS);
   if(!IDS) $('#em').textContent='Sem conexão com o banco: o ajuste está desligado.';
   else if(!logado) $('#em').textContent='entre com sua conta para arrastar e salvar os pontos.';
   else if(!podeEditar) $('#em').textContent='esta conta não tem permissão para ajustar este painel.';
   else $('#em').textContent='arraste os pontos; cada um é salvo ao soltar.';
 }
+
+// ---- Janela "Dados": edita unidades e dados da obra (só quem pode_editar) ----
+const CAMPOS=[['andar','i','int'],['tip','tp','txt','tipologia'],['pri','n','num','area_privativa'],['com','n','num','area_comum'],['tot','n','num','area_total'],['fr','n','num','fracao_ideal'],['vg','i','int','vagas']];
+const br=v=>v==null||v===''?'':String(v).replace('.',',');
+function linhaDados(u){
+  const av=Math.abs((u.pri||0)+(u.com||0)-(u.tot||0))>0.01;
+  return `<tr data-u="${u.u}" class="${av?'av':''}"><td>${esc(u.u)}</td>`+CAMPOS.map(([k,c,t,col])=>
+    `<td><input class="${c}" data-k="${k}" data-col="${col||k}" data-t="${t}" ${t==='txt'?'':'inputmode="decimal"'} value="${esc(br(u[k]))}" aria-label="${esc(k)} da unidade ${esc(u.u)}"></td>`).join('')+'</tr>';
+}
+function abrirDados(){
+  $('#o-titulo').value=OBRA&&OBRA.titulo||''; $('#o-cartorio').value=OBRA&&OBRA.cartorio||''; $('#o-registro').value=OBRA&&OBRA.registro||'';
+  $('#dd-b').innerHTML=order.map(n=>linhaDados(U.get(n))).join(''); $('#dd-busca').value='';
+  $('#dados').showModal();
+}
+function valorDe(inp){
+  const v=inp.value.trim(); if(v==='') return {ok:true,v:null};
+  if(inp.dataset.t==='txt') return {ok:true,v};
+  const n=v.replace(/\./g,inp.dataset.t==='num'&&v.includes(',')?'':'.').replace(',','.');
+  if(inp.dataset.t==='int') return /^\d+$/.test(n)?{ok:true,v:+n}:{ok:false};
+  return /^\d+(\.\d+)?$/.test(n)?{ok:true,v:n}:{ok:false};   // número como texto: sem arredondar
+}
+async function gravarCampo(inp,tabela,filtro,coluna){
+  const r=valorDe(inp); inp.classList.remove('ok','erro');
+  if(!r.ok){ inp.classList.add('erro'); $('#dd-st').textContent='Valor inválido: use só números (vírgula para decimais).'; return null; }
+  try{
+    const out=await api(`/rest/v1/${tabela}?${filtro}`,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({[coluna]:r.v})});
+    if(!out||out.length!==1) throw new Error('sem permissão');
+    inp.classList.add('ok'); $('#dd-st').textContent='Salvo.'; return out[0];
+  }catch(e){ inp.classList.add('erro'); $('#dd-st').textContent='NÃO salvo: '+e.message; return null; }
+}
+$('#edados').onclick=abrirDados;
+$('#dd-x').onclick=()=>$('#dados').close();
+$('#dd-busca').oninput=e=>{const q=e.target.value.toLowerCase(); $('#dd-b').querySelectorAll('tr').forEach(tr=>{const u=U.get(+tr.dataset.u); tr.hidden=q&&!(String(u.u).includes(q)||(u.andar+'º').includes(q)||(u.tip||'').toLowerCase().includes(q));});};
+$('#dados').addEventListener('change',async e=>{
+  const inp=e.target; if(inp.tagName!=='INPUT'||inp.type==='search') return;
+  if(inp.dataset.campo){
+    const row=await gravarCampo(inp,'obra_divulgacao',`slug=eq.${SLUG}`,inp.dataset.campo); if(!row) return;
+    OBRA={...OBRA,titulo:row.titulo,cartorio:row.cartorio,registro:row.registro_incorporacao};
+    if(row.titulo){ document.querySelector('h1').textContent=row.titulo; document.title=row.titulo; }
+    $('#reg').textContent=row.registro_incorporacao?`Incorporação registrada no ${row.cartorio||'Registro de Imóveis'} — ${row.registro_incorporacao}.`:'Incorporação registrada no Oficial de Registro de Imóveis de Barueri/SP — R.___ da matrícula nº ______.';
+    return;
+  }
+  const tr=inp.closest('tr'), u=U.get(+tr.dataset.u);
+  const row=await gravarCampo(inp,'unidade',`id=eq.${u.id}`,inp.dataset.col); if(!row) return;
+  Object.assign(u,{andar:row.andar,tip:row.tipologia||'',pri:+row.area_privativa,com:+row.area_comum,tot:+row.area_total,fr:row.fracao_ideal==null?'':String(row.fracao_ideal),vg:row.vagas});
+  tr.classList.toggle('av',Math.abs(u.pri+u.com-u.tot)>0.01);
+  if(cur===u.u) show(u.u);
+});
 
 if(editing){
   $('#edit').classList.add('open');

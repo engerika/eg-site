@@ -12,7 +12,7 @@ antigas mantidas.
 ## O que é coberto
 
 - O código deste repositório: HTML, CSS e JavaScript do site.
-- A configuração de publicação: domínio (`CNAME`), HTTPS e o que for
+- A configuração de publicação: domínio, HTTPS (Coolify) e o que for
   servido a partir deste repositório.
 - O formulário de contato. Hoje ele **não envia dados a servidor
   nenhum**: abre o programa de e-mail de quem visita, já preenchido.

@@ -17,7 +17,6 @@ o brief cinematográfico da marca (`projetodesign/brief-landing-cinematografica.
 - `assets/marca/` — símbolo e logotipo oficiais.
 - `Dockerfile`, `deploy/nginx.conf`, `deploy/cabecalhos.conf` — como o Coolify monta e serve o site
   (nginx; o HTTPS é do Traefik do Coolify). `www` redireciona para o domínio principal.
-- `CNAME` — sobra do GitHub Pages; pode sair quando o Pages for desligado.
 
 ## Imagens e vídeo
 

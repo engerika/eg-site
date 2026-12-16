@@ -102,7 +102,7 @@
   });
   EXTRAS.forEach(function (e) {
     var l = document.createElement('label'); l.className = 'opcao';
-    l.innerHTML = '<input type="checkbox" id="x-' + e.id + '"' + (e.marcado ? ' checked' : '') + ' /><span><strong></strong><span class="ajuda"></span></span>';
+    l.innerHTML = '<input type="checkbox" aria-label="' + e.nome + '" id="x-' + e.id + '"' + (e.marcado ? ' checked' : '') + ' /><span><strong></strong><span class="ajuda"></span></span>';
     l.querySelector('strong').textContent = e.nome;
     l.querySelector('.ajuda').textContent = e.ajuda;
     $('extras').appendChild(l);

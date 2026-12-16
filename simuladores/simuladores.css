@@ -50,7 +50,7 @@ option:disabled { color: var(--texto-fraco); }
 @media (max-width: 520px) { .opcoes { grid-template-columns: 1fr; } }
 .opcao { display: flex; gap: 10px; align-items: flex-start; padding: 12px; background: #fff; border: 1px solid var(--linha); border-radius: var(--raio-sm); cursor: pointer; }
 .opcao input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--primaria-botao); flex-shrink: 0; }
-.opcao strong { font-weight: 500; }
+.opcao strong { display: block; font-weight: 500; }
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 24px;

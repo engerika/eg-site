@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculadora de materiais — EG Engenharia</title>
+<meta name="description" content="Quanto comprar para a obra: concreto, alvenaria, piso, telhado, pintura e drywall, com perdas incluídas." />
+<link rel="icon" type="image/png" href="../../assets/marca/simbolo-cor.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=Geist:wght@300;400;500;600&display=swap" />
+<link rel="stylesheet" href="../simuladores.css" />
+<style>
+  .abas { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; margin-bottom: 24px; background: var(--tinta); border-radius: var(--raio); }
+  .abas button { flex: 1 1 100px; min-height: 44px; border: 0; border-radius: 12px; background: transparent; color: var(--texto-suave); cursor: pointer; }
+  .abas button[aria-selected="true"] { background: #fff; color: var(--primaria-texto); font-weight: 500; box-shadow: 0 2px 8px rgba(42, 27, 20, .08); }
+  .campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; }
+  .unidade { position: relative; }
+  .unidade input { padding-right: 44px; }
+  .unidade small { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--texto-fraco); font-size: 13px; pointer-events: none; }
+  .cartoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 24px; }
+  .cartoes[hidden] { display: none; }
+  .res { padding: 20px; border-radius: var(--raio); border: 1px solid var(--linha); background: #fff; text-align: center; }
+  .res-rotulo { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--texto-fraco); }
+  .res-valor { margin-top: 6px; font-size: 26px; font-weight: 300; font-variant-numeric: tabular-nums; }
+  .res-sub { margin-top: 4px; font-size: 12px; color: var(--primaria-texto); }
+  .res.destaque { background: var(--primaria-botao); border-color: transparent; color: #fff; }
+  .res.destaque .res-rotulo, .res.destaque .res-sub { color: rgba(255, 255, 255, .9); }
+  .dica { margin-top: 16px; padding: 12px 16px; border-radius: var(--raio-sm); background: var(--subtom-50); font-size: 14px; color: var(--texto-suave); }
+  .so-impressao { display: none; }
+  @media print {
+    .abas, .campos, .dica { display: none !important; }
+    .so-impressao { display: block; margin-bottom: 16px; }
+  }
+</style>
+</head>
+<body>
+<header class="topo">
+  <a class="topo-marca" href="../../"><img src="../../assets/marca/simbolo-preto.png" alt="" width="22" height="22" />EG Engenharia</a>
+  <a class="topo-voltar" href="../../#ferramentas">← Simuladores</a>
+</header>
+
+<main>
+  <p class="selo">Simulador · Materiais</p>
+  <h1 class="titulo">Quanto comprar para a sua obra</h1>
+  <p class="intro-texto">Escolha o serviço, informe as medidas e veja as quantidades, já com a margem de perda.</p>
+
+  <div class="cartao">
+    <div class="abas" role="tablist" id="abas"></div>
+    <div class="so-impressao" id="impressao-cabeca"></div>
+    <div class="campos" id="campos"></div>
+    <p class="dica" id="dica" hidden></p>
+    <div class="cartoes" id="cartoes" hidden aria-live="polite"></div>
+    <div class="acoes" id="acoes" hidden>
+      <button type="button" class="btn btn-primario" id="imprimir">Imprimir ou salvar PDF</button>
+      <a class="btn btn-contorno" id="email" href="#">Pedir orçamento por e-mail</a>
+    </div>
+  </div>
+  <p class="nota">Quantidades médias para planejar a compra. Confira com o fornecedor o rendimento do produto escolhido.</p>
+</main>
+
+<footer class="rodape">EG Engenharia e Construção · <a href="https://egenharia.com.br">egenharia.com.br</a></footer>
+
+<script>
+(function () {
+  'use strict';
+
+  var CONTATO = 'contato@erikabarros.com';
+  var $ = function (id) { return document.getElementById(id); };
+  // Aceita "2,5", "2.5" e "1.250,5".
+  var numero = function (s) {
+    s = String(s).trim(); if (!s) return 0;
+    if (s.indexOf(',') >= 0) s = s.replace(/\./g, '').replace(',', '.');
+    var n = parseFloat(s); return n > 0 ? n : 0;
+  };
+  var fmt = function (v, casas) { return v.toLocaleString('pt-BR', { minimumFractionDigits: casas || 0, maximumFractionDigits: casas || 0 }); };
+  var plural = function (n, um, varios) { return fmt(n) + ' ' + (n === 1 ? um : varios); };
+
+  var BLOCOS = {
+    baiano8: { nome: 'Baiano 8 furos (19×19×9)', l: 0.19, a: 0.19, argamassa: 12 },
+    baiano6: { nome: 'Baiano 6 furos (14×19×9)', l: 0.14, a: 0.19, argamassa: 10 },
+    bloco10: { nome: 'Bloco de concreto (39×19×9)', l: 0.39, a: 0.19, argamassa: 15 },
+    macico: { nome: 'Tijolinho maciço (19×5×9)', l: 0.19, a: 0.05, argamassa: 25 }
+  };
+  var TELHAS = {
+    romana: { nome: 'Romana', porM2: 16 },
+    portuguesa: { nome: 'Portuguesa', porM2: 16 },
+    americana: { nome: 'Americana', porM2: 12.5 },
+    concreto: { nome: 'Concreto (tégula)', porM2: 10.5 },
+    fibro: { nome: 'Fibrocimento 2,44×1,10', m2PorFolha: 2.0 }
+  };
+  var opcoes = function (tabela) { return Object.keys(tabela).map(function (k) { return [k, tabela[k].nome]; }); };
+
+  // Cada serviço: campos (id, rótulo, unidade, padrão) e conta(v) → { linhas de resumo, cartões }.
+  var SERVICOS = [
+    { id: 'concreto', nome: 'Concreto', titulo: 'Concreto e laje',
+      campos: [['largura', 'Largura', 'm'], ['comprimento', 'Comprimento', 'm'], ['espessura', 'Espessura', 'cm', '', 'Ex.: 10'], ['perda', 'Perda', '%', '5']],
+      conta: function (v) {
+        if (!(v.largura && v.comprimento && v.espessura)) return null;
+        var vol = v.largura * v.comprimento * v.espessura / 100 * (1 + v.perda / 100);
+        return [
+          ['Volume com perda', fmt(vol, 3) + ' m³', '', true],
+          ['Cimento 50 kg', plural(Math.ceil(vol * 7), 'saco', 'sacos'), 'traço médio'],
+          ['Areia', fmt(vol * 0.7, 2) + ' m³', 'aprox.'],
+          ['Brita', fmt(vol * 0.7, 2) + ' m³', 'aprox.']
+        ];
+      } },
+    { id: 'alvenaria', nome: 'Paredes', titulo: 'Alvenaria',
+      campos: [['largura', 'Comprimento da parede', 'm'], ['altura', 'Altura', 'm'], ['bloco', 'Tipo de bloco', BLOCOS], ['perda', 'Perda', '%', '10']],
+      conta: function (v) {
+        if (!(v.largura && v.altura)) return null;
+        var b = BLOCOS[v.bloco], area = v.largura * v.altura;
+        var qtd = Math.ceil(area / ((b.l + 0.01) * (b.a + 0.01)) * (1 + v.perda / 100));
+        return [
+          ['Blocos', fmt(qtd), 'com ' + fmt(v.perda) + '% de perda', true],
+          ['Área de parede', fmt(area, 2) + ' m²'],
+          ['Argamassa de assentamento', fmt(Math.ceil(area * b.argamassa)) + ' kg', 'aprox., massa pronta']
+        ];
+      } },
+    { id: 'piso', nome: 'Pisos', titulo: 'Pisos e revestimentos',
+      campos: [['largura', 'Largura', 'm'], ['comprimento', 'Comprimento', 'm'], ['perda', 'Perda', '%', '10']],
+      conta: function (v) {
+        if (!(v.largura && v.comprimento)) return null;
+        var area = v.largura * v.comprimento;
+        return [
+          ['Piso a comprar', fmt(area * (1 + v.perda / 100), 2) + ' m²', 'com ' + fmt(v.perda) + '% de perda', true],
+          ['Argamassa AC-I/AC-II', plural(Math.ceil(area * 6 / 20), 'saco', 'sacos'), 'de 20 kg'],
+          ['Rejunte', fmt(area * 0.4, 1) + ' kg', 'média']
+        ];
+      } },
+    { id: 'telhado', nome: 'Telhado', titulo: 'Telhado',
+      dica: 'A área do telhado é maior que a do piso por causa da inclinação. Sem a medida inclinada, some de 30% a 40% à área do piso.',
+      campos: [['area', 'Área do telhado', 'm²', '', 'Área inclinada'], ['telha', 'Modelo da telha', TELHAS], ['perda', 'Perda', '%', '5']],
+      conta: function (v) {
+        if (!v.area) return null;
+        var t = TELHAS[v.telha], f = 1 + v.perda / 100;
+        var qtd = Math.ceil(t.m2PorFolha ? v.area / t.m2PorFolha * f : v.area * t.porM2 * f);
+        return [['Quantidade', fmt(qtd), (t.m2PorFolha ? 'folhas' : 'telhas') + ', com ' + fmt(v.perda) + '% de perda', true]];
+      } },
+    { id: 'pintura', nome: 'Pintura', titulo: 'Pintura',
+      campos: [['largura', 'Largura da parede', 'm'], ['altura', 'Altura', 'm'], ['demaos', 'Demãos', 'un', '2']],
+      conta: function (v) {
+        if (!(v.largura && v.altura && v.demaos)) return null;
+        var area = v.largura * v.altura, litros = area * v.demaos / 10;   // rendimento médio 10 m²/L por demão
+        var latas = Math.floor(litros / 18), galoes = Math.ceil((litros - latas * 18) / 3.6 - 1e-9);
+        if (galoes >= 5) { latas += 1; galoes = 0; }                       // 5 galões passam de uma lata
+        var emb = [latas ? plural(latas, 'lata de 18 L', 'latas de 18 L') : '', galoes ? plural(galoes, 'galão de 3,6 L', 'galões de 3,6 L') : ''].filter(Boolean).join(' e ');
+        return [
+          ['Tinta', fmt(litros, 1) + ' L', emb, true],
+          ['Área a pintar', fmt(area, 2) + ' m²', fmt(v.demaos) + ' demão(s)']
+        ];
+      } },
+    { id: 'drywall', nome: 'Drywall', titulo: 'Drywall (parede ou forro)',
+      campos: [['largura', 'Largura', 'm'], ['comprimento', 'Comprimento ou altura', 'm'], ['perda', 'Perda', '%', '5']],
+      conta: function (v) {
+        if (!(v.largura && v.comprimento)) return null;
+        var area = v.largura * v.comprimento;
+        return [
+          ['Placas 1,20×2,40', fmt(Math.ceil(area / 2.88 * (1 + v.perda / 100))), 'com ' + fmt(v.perda) + '% de perda', true],
+          ['Área', fmt(area, 2) + ' m²'],
+          ['Perfis metálicos', fmt(Math.ceil(area * 1.5)) + ' m', 'lineares, aprox.']
+        ];
+      } }
+  ];
+
+  var atual = SERVICOS[0], resultado = null;
+
+  function valores() {
+    var v = {};
+    atual.campos.forEach(function (c) {
+      var el = $('c-' + c[0]);
+      v[c[0]] = typeof c[2] === 'object' ? el.value : numero(el.value);
+    });
+    return v;
+  }
+
+  function descricao(v) {
+    return atual.campos.map(function (c) {
+      var x = v[c[0]];
+      return c[1] + ': ' + (typeof c[2] === 'object' ? c[2][x].nome : fmt(x, 2).replace(/,00$/, '') + ' ' + c[2]);
+    }).join(' · ');
+  }
+
+  function calcular() {
+    var v = valores(); resultado = atual.conta(v);
+    var box = $('cartoes'); box.innerHTML = '';
+    box.hidden = $('acoes').hidden = !resultado;
+    if (!resultado) return;
+    resultado.forEach(function (r) {
+      var d = document.createElement('div'); d.className = 'res' + (r[3] ? ' destaque' : '');
+      [['res-rotulo', r[0]], ['res-valor', r[1]], ['res-sub', r[2]]].forEach(function (p) {
+        if (!p[1]) return; var e = document.createElement('p'); e.className = p[0]; e.textContent = p[1]; d.appendChild(e);
+      });
+      box.appendChild(d);
+    });
+    var cab = $('impressao-cabeca'); cab.innerHTML = '';
+    var h = document.createElement('h2'); h.textContent = atual.titulo;
+    var p = document.createElement('p'); p.className = 'ajuda'; p.textContent = descricao(v) + ' · ' + new Date().toLocaleDateString('pt-BR');
+    cab.append(h, p);
+    var corpo = 'Olá! Usei a calculadora de materiais no site da EG Engenharia.\n\n' + atual.titulo + '\n' + descricao(v) + '\n\n' +
+      resultado.map(function (r) { return r[0] + ': ' + r[1] + (r[2] ? ' (' + r[2] + ')' : ''); }).join('\n') + '\n\nGostaria de um orçamento.';
+    $('email').href = 'mailto:' + CONTATO + '?subject=' + encodeURIComponent('Materiais: ' + atual.titulo) + '&body=' + encodeURIComponent(corpo);
+  }
+
+  function montar(servico) {
+    atual = servico;
+    Array.prototype.forEach.call($('abas').children, function (b) { b.setAttribute('aria-selected', String(b.dataset.id === servico.id)); });
+    var campos = $('campos'); campos.innerHTML = '';
+    servico.campos.forEach(function (c) {
+      var div = document.createElement('div'), lab = document.createElement('label');
+      lab.htmlFor = 'c-' + c[0]; lab.textContent = c[1]; div.appendChild(lab);
+      var el;
+      if (typeof c[2] === 'object') {
+        el = document.createElement('select');
+        opcoes(c[2]).forEach(function (o) { var op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; el.appendChild(op); });
+        div.appendChild(el);
+      } else {
+        var w = document.createElement('div'); w.className = 'unidade';
+        el = document.createElement('input'); el.type = 'text'; el.inputMode = 'decimal'; el.autocomplete = 'off';
+        el.value = c[3] || ''; el.placeholder = c[4] || '0';
+        var u = document.createElement('small'); u.textContent = c[2];
+        w.append(el, u); div.appendChild(w);
+      }
+      el.id = 'c-' + c[0];
+      el.addEventListener('input', calcular); el.addEventListener('change', calcular);
+      campos.appendChild(div);
+    });
+    $('dica').hidden = !servico.dica; $('dica').textContent = servico.dica || '';
+    calcular();
+  }
+
+  SERVICOS.forEach(function (s) {
+    var b = document.createElement('button'); b.type = 'button'; b.role = 'tab'; b.dataset.id = s.id; b.textContent = s.nome;
+    b.setAttribute('role', 'tab');
+    b.addEventListener('click', function () { montar(s); });
+    $('abas').appendChild(b);
+  });
+  montar(SERVICOS[0]);
+  $('imprimir').addEventListener('click', function () { window.print(); });
+})();
+</script>
+</body>
+</html>

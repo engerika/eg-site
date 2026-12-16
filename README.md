@@ -15,6 +15,11 @@ o brief cinematográfico da marca (`projetodesign/brief-landing-cinematografica.
 - `site.js` — abertura, menu, revelação no scroll e vídeo do hero. Sem dependências.
 - `assets/img/`, `assets/video/` — fotos e vídeo (lista abaixo).
 - `assets/marca/` — símbolo e logotipo oficiais.
+- `simuladores/` — Obra (CUB/m²), Projeto (R$/m² por disciplina) e Materiais. JS puro,
+  tudo roda no navegador e nada é enviado; o contato sai por e-mail (`mailto:`). Os números
+  ficam no topo do `<script>` de cada página: CUB do Sinduscon-SP (sem desoneração, mês em
+  `REFERENCIA`), acréscimos da obra, R$/m² de projeto e fator de reforma. Atualizar o CUB =
+  trocar os valores e o mês.
 - `Dockerfile`, `deploy/nginx.conf`, `deploy/cabecalhos.conf` — como o Coolify monta e serve o site
   (nginx; o HTTPS é do Traefik do Coolify). `www` redireciona para o domínio principal.
 

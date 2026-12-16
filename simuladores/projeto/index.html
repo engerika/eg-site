@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Orçamento de projetos — EG Engenharia</title>
+<meta name="description" content="Estimativa do valor de projetos executivos e coordenação BIM, por área e disciplina." />
+<link rel="icon" type="image/png" href="../../assets/marca/simbolo-cor.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=Geist:wght@300;400;500;600&display=swap" />
+<link rel="stylesheet" href="../simuladores.css" />
+<style>
+  .segmento { display: flex; gap: 4px; padding: 4px; background: var(--tinta); border-radius: var(--raio); }
+  .segmento label { flex: 1; margin: 0; position: relative; }
+  .segmento input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .segmento span { display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 12px; font-weight: 400; color: var(--texto-suave); transition: background .2s var(--ease); }
+  .segmento input:checked + span { background: #fff; color: var(--primaria-texto); font-weight: 500; box-shadow: 0 2px 8px rgba(42, 27, 20, .08); }
+  .segmento input:focus-visible + span { outline: 2px solid var(--primaria); outline-offset: 2px; }
+  .opcao.travada { background: var(--tinta); border-style: dashed; cursor: default; }
+  .chip { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: var(--subtom-100); color: var(--primaria-texto); font-size: 11px; font-weight: 500; }
+  .escopo { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; padding: 0; list-style: none; }
+  .escopo li { padding: 4px 10px; border-radius: var(--raio-sm); background: #fff; border: 1px solid var(--linha); font-size: 13px; }
+</style>
+</head>
+<body>
+<header class="topo">
+  <a class="topo-marca" href="../../"><img src="../../assets/marca/simbolo-preto.png" alt="" width="22" height="22" />EG Engenharia</a>
+  <a class="topo-voltar" href="../../#ferramentas">← Simuladores</a>
+</header>
+
+<main>
+  <p class="selo">Simulador · Projetos</p>
+  <h1 class="titulo">Quanto custam os projetos</h1>
+  <p class="intro-texto">Projetos executivos e coordenação BIM: escolha as disciplinas e informe a área.</p>
+
+  <div class="cartao">
+    <form id="form" novalidate>
+      <div class="grade">
+        <div class="inteiro">
+          <p class="rotulo" id="tipo-rotulo">Tipo de intervenção</p>
+          <div class="segmento" role="radiogroup" aria-labelledby="tipo-rotulo">
+            <label><input type="radio" name="tipo" value="nova" checked /><span>Construção nova</span></label>
+            <label><input type="radio" name="tipo" value="reforma" /><span>Reforma</span></label>
+          </div>
+        </div>
+        <div class="inteiro">
+          <label for="area">Área aproximada de projeto (m²)</label>
+          <input type="text" id="area" inputmode="decimal" placeholder="Ex.: 120" autocomplete="off" />
+        </div>
+        <div class="inteiro caixa">
+          <p class="caixa-titulo">Disciplinas</p>
+          <div class="opcoes" id="disciplinas"></div>
+          <p class="ajuda" id="reforma-ajuda" hidden>Na reforma, o levantamento as-built é obrigatório e os projetos custam 10% a mais (compatibilizar com o existente).</p>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primario btn-largo">Calcular investimento</button>
+      <p class="erro" id="erro" role="alert"></p>
+    </form>
+  </div>
+
+  <section class="resultado" id="resultado" hidden aria-live="polite">
+    <div class="total">
+      <p class="total-rotulo">Investimento estimado em projetos</p>
+      <p class="total-valor" id="total"></p>
+    </div>
+    <ul class="linhas" id="linhas"></ul>
+    <p class="nota">Valores de referência por m², para uma visão preliminar. A proposta final depende do programa, do terreno e da complexidade.</p>
+    <div class="acoes">
+      <a class="btn btn-primario" id="email" href="#">Pedir proposta por e-mail</a>
+      <button type="button" class="btn btn-contorno" id="imprimir">Imprimir ou salvar PDF</button>
+    </div>
+  </section>
+</main>
+
+<footer class="rodape">Estimativa preliminar, sem valor de proposta. EG Engenharia e Construção.</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  // R$/m² por disciplina. O as-built só aparece (e é obrigatório) na reforma.
+  var DISCIPLINAS = [
+    { id: 'asbuilt', nome: 'Levantamento as-built', preco: 15, soReforma: true },
+    { id: 'arq', nome: 'Arquitetura executiva', preco: 45, marcado: true },
+    { id: 'estrutura', nome: 'Estruturas e fundações', preco: 25 },
+    { id: 'eletrica', nome: 'Elétrica de baixa tensão', preco: 12 },
+    { id: 'hidro', nome: 'Hidrossanitário', preco: 12 },
+    { id: 'bim', nome: 'Coordenação de projetos', chip: 'BIM', preco: 20 }
+  ];
+  // Reforma: +10% nas disciplinas de projeto (o as-built tem preço próprio).
+  var FATOR_REFORMA = 1.10;
+
+  var CONTATO = 'contato@erikabarros.com';
+  var $ = function (id) { return document.getElementById(id); };
+  var reais = function (v) { return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); };
+  var numero = function (s) { return parseFloat(String(s).trim().replace(/\./g, '').replace(',', '.')); };
+  var tipo = function () { return document.querySelector('input[name="tipo"]:checked').value; };
+
+  DISCIPLINAS.forEach(function (d) {
+    var l = document.createElement('label'); l.className = 'opcao'; l.id = 'item-' + d.id;
+    l.innerHTML = '<input type="checkbox" aria-label="' + d.nome + '" id="d-' + d.id + '"' + (d.marcado ? ' checked' : '') + ' /><span><strong></strong></span>';
+    l.querySelector('strong').textContent = d.nome;
+    if (d.chip) { var c = document.createElement('span'); c.className = 'chip'; c.textContent = d.chip; l.querySelector('span').appendChild(c); }
+    if (d.soReforma) l.hidden = true;
+    $('disciplinas').appendChild(l);
+  });
+
+  function ajustarTipo() {
+    var reforma = tipo() === 'reforma';
+    DISCIPLINAS.forEach(function (d) {
+      if (!d.soReforma) return;
+      var item = $('item-' + d.id), cx = $('d-' + d.id);
+      item.hidden = !reforma; item.classList.toggle('travada', reforma);
+      cx.checked = reforma; cx.disabled = reforma;
+    });
+    $('reforma-ajuda').hidden = !reforma;
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="tipo"]'), function (r) { r.addEventListener('change', ajustarTipo); });
+  ajustarTipo();
+
+  $('form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var area = numero($('area').value);
+    if (!(area > 0)) { $('erro').textContent = 'Informe a área aproximada, em m².'; $('area').focus(); return; }
+    var escolhidas = DISCIPLINAS.filter(function (d) { return $('d-' + d.id).checked; });
+    if (!escolhidas.some(function (d) { return !d.soReforma; })) { $('erro').textContent = 'Escolha ao menos uma disciplina de projeto.'; return; }
+    $('erro').textContent = '';
+
+    var reforma = tipo() === 'reforma', total = 0;
+    var linhas = escolhidas.map(function (d) {
+      var v = d.preco * area * (reforma && !d.soReforma ? FATOR_REFORMA : 1);
+      total += v;
+      return [d.nome + (d.chip ? ' (' + d.chip + ')' : ''), v];
+    });
+    $('total').textContent = reais(total);
+    $('linhas').innerHTML = '';
+    linhas.concat([['Por m² de projeto', total / area, true]]).forEach(function (l) {
+      var li = document.createElement('li'); if (l[2]) li.className = 'destaque';
+      var a = document.createElement('span'); a.textContent = l[0];
+      var b = document.createElement('span'); b.textContent = reais(l[1]) + (l[2] ? '/m²' : '');
+      li.append(a, b); $('linhas').appendChild(li);
+    });
+
+    var resumo = 'Olá! Fiz a estimativa de projetos no site da EG Engenharia:\n\n' +
+      'Tipo: ' + (reforma ? 'Reforma' : 'Construção nova') + '\nÁrea: ' + area.toLocaleString('pt-BR') + ' m²\n\n' +
+      linhas.map(function (l) { return '• ' + l[0] + ': ' + reais(l[1]); }).join('\n') +
+      '\n\nTotal estimado: ' + reais(total) + '\n\nPodemos marcar uma conversa?';
+    $('email').href = 'mailto:' + CONTATO + '?subject=' + encodeURIComponent('Orçamento de projetos (simulador)') + '&body=' + encodeURIComponent(resumo);
+    $('resultado').hidden = false;
+    $('resultado').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  $('imprimir').addEventListener('click', function () { window.print(); });
+})();
+</script>
+</body>
+</html>

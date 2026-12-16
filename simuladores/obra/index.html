@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Orçamento de obra pelo CUB — EG Engenharia</title>
+<meta name="description" content="Estimativa do custo de uma obra pelo CUB/m² do Sinduscon-SP (NBR 12.721), com fundações, projetos, área externa e BDI." />
+<link rel="icon" type="image/png" href="../../assets/marca/simbolo-cor.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=Geist:wght@300;400;500;600&display=swap" />
+<link rel="stylesheet" href="../simuladores.css" />
+</head>
+<body>
+<header class="topo">
+  <a class="topo-marca" href="../../"><img src="../../assets/marca/simbolo-preto.png" alt="" width="22" height="22" />EG Engenharia</a>
+  <a class="topo-voltar" href="../../#ferramentas">← Simuladores</a>
+</header>
+
+<main>
+  <p class="selo">Simulador · Obra</p>
+  <h1 class="titulo">Quanto custa construir</h1>
+  <p class="intro-texto">Estimativa pelo CUB/m² (Custo Unitário Básico) do Sinduscon-SP, conforme a NBR 12.721, somando o que o CUB não inclui.</p>
+
+  <div class="cartao">
+    <form id="form" novalidate>
+      <div class="grade">
+        <div class="inteiro">
+          <label for="tipo">Tipo de obra (projeto-padrão)</label>
+          <select id="tipo"></select>
+          <p class="ajuda">Escolha o que mais se parece com a sua obra.</p>
+        </div>
+        <div>
+          <label for="padrao">Padrão de acabamento</label>
+          <select id="padrao">
+            <option value="baixo">Baixo</option>
+            <option value="normal" selected>Normal</option>
+            <option value="alto">Alto</option>
+          </select>
+          <p class="ajuda" id="padrao-ajuda"></p>
+        </div>
+        <div>
+          <label for="area">Área construída (m²)</label>
+          <input type="text" id="area" inputmode="decimal" placeholder="Ex.: 150" autocomplete="off" />
+        </div>
+        <div class="inteiro caixa">
+          <p class="caixa-titulo">Custos que o CUB não inclui</p>
+          <div class="opcoes" id="extras"></div>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primario btn-largo">Calcular estimativa</button>
+      <p class="erro" id="erro" role="alert"></p>
+    </form>
+  </div>
+
+  <section class="resultado" id="resultado" hidden aria-live="polite">
+    <div class="total">
+      <p class="total-rotulo">Investimento estimado</p>
+      <p class="total-valor" id="total"></p>
+    </div>
+    <ul class="linhas" id="linhas"></ul>
+    <p class="nota" id="nota"></p>
+    <div class="acoes">
+      <a class="btn btn-primario" id="email" href="#">Pedir proposta por e-mail</a>
+      <button type="button" class="btn btn-contorno" id="imprimir">Imprimir ou salvar PDF</button>
+    </div>
+  </section>
+</main>
+
+<footer class="rodape">Estimativa preliminar, sem valor de orçamento. EG Engenharia e Construção.</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  // CUB/m² Sinduscon-SP, sem desoneração. Fonte: tabela de outubro de 2026.
+  // Combinação sem valor publicado (ex.: PP-4 alto) fica indisponível na tela.
+  var REFERENCIA = 'outubro de 2026';
+  var CUB = {
+    'R1':  { nome: 'R-1 · Casa (residência unifamiliar)', baixo: 2199.84, normal: 2697.79, alto: 3265.97 },
+    'PP4': { nome: 'PP-4 · Prédio popular (4 pavimentos)', baixo: 2056.26, normal: 2562.21 },
+    'R8':  { nome: 'R-8 · Prédio residencial (8 pavimentos)', baixo: 1957.98, normal: 2245.68, alto: 2635.67 },
+    'CSL8':{ nome: 'CSL-8 · Comercial, salas e lojas', normal: 2244.59, alto: 2416.86 },
+    'GI':  { nome: 'GI · Galpão industrial', unico: 1270.31 }
+  };
+
+  // Acréscimos (estimativa de mercado). O BDI incide sobre o custo direto.
+  var EXTRAS = [
+    { id: 'fundacao', nome: 'Fundações e terraplenagem', ajuda: 'O CUB começa do piso para cima. +8%', fator: 0.08, marcado: true, direto: true },
+    { id: 'projetos', nome: 'Projetos e aprovações', ajuda: 'Arquitetura, engenharia e taxas. +5%', fator: 0.05, marcado: true, direto: false },
+    { id: 'bdi', nome: 'BDI (administração e lucro)', ajuda: 'Se for contratar construtora. +25%', fator: 0.25, marcado: true, bdi: true },
+    { id: 'externa', nome: 'Paisagismo e muros', ajuda: 'Área externa e fechamentos. +4%', fator: 0.04, marcado: false, direto: true }
+  ];
+
+  var CONTATO = 'contato@erikabarros.com';
+  var $ = function (id) { return document.getElementById(id); };
+  var reais = function (v) { return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); };
+  var numero = function (s) { return parseFloat(String(s).trim().replace(/\./g, '').replace(',', '.')); };
+
+  Object.keys(CUB).forEach(function (k) {
+    var o = document.createElement('option'); o.value = k; o.textContent = CUB[k].nome; $('tipo').appendChild(o);
+  });
+  EXTRAS.forEach(function (e) {
+    var l = document.createElement('label'); l.className = 'opcao';
+    l.innerHTML = '<input type="checkbox" id="x-' + e.id + '"' + (e.marcado ? ' checked' : '') + ' /><span><strong></strong><span class="ajuda"></span></span>';
+    l.querySelector('strong').textContent = e.nome;
+    l.querySelector('.ajuda').textContent = e.ajuda;
+    $('extras').appendChild(l);
+  });
+
+  function ajustarPadroes() {
+    var t = CUB[$('tipo').value], sel = $('padrao');
+    Array.prototype.forEach.call(sel.options, function (o) { o.disabled = !t.unico && t[o.value] == null; });
+    sel.disabled = !!t.unico;
+    if (!t.unico && sel.selectedOptions[0].disabled) sel.value = t.normal != null ? 'normal' : 'baixo';
+    $('padrao-ajuda').textContent = t.unico ? 'O Sinduscon publica um valor só para este tipo.'
+      : (Array.prototype.some.call(sel.options, function (o) { return o.disabled; }) ? 'Padrões sem valor publicado ficam indisponíveis.' : '');
+  }
+  $('tipo').addEventListener('change', ajustarPadroes);
+  ajustarPadroes();
+
+  $('form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var area = numero($('area').value);
+    if (!(area > 0)) { $('erro').textContent = 'Informe a área construída, em m².'; $('area').focus(); return; }
+    $('erro').textContent = '';
+
+    var tipo = $('tipo').value, t = CUB[tipo];
+    var padrao = t.unico ? 'único' : $('padrao').value;
+    var cub = t.unico || t[padrao];
+    var base = cub * area, direto = base, projetos = 0, bdi = 0, linhas = [['Custo base (CUB ' + reais(cub) + '/m²)', base]];
+
+    EXTRAS.forEach(function (e) {
+      if (!$('x-' + e.id).checked || e.bdi) return;
+      var v = base * e.fator; linhas.push([e.nome, v]);
+      if (e.direto) direto += v; else projetos += v;
+    });
+    var eBdi = EXTRAS.filter(function (e) { return e.bdi; })[0];
+    if ($('x-' + eBdi.id).checked) { bdi = direto * eBdi.fator; linhas.push([eBdi.nome, bdi]); }
+
+    var total = direto + projetos + bdi;
+    $('total').textContent = reais(total);
+    $('linhas').innerHTML = '';
+    linhas.concat([['Custo final por m²', total / area, true]]).forEach(function (l) {
+      var li = document.createElement('li'); if (l[2]) li.className = 'destaque';
+      var a = document.createElement('span'); a.textContent = l[0];
+      var b = document.createElement('span'); b.textContent = reais(l[1]) + (l[2] ? '/m²' : '');
+      li.append(a, b); $('linhas').appendChild(li);
+    });
+    $('nota').textContent = 'CUB/m² do Sinduscon-SP, ' + REFERENCIA + ', sem desoneração. Pela NBR 12.721 o CUB não inclui fundações, elevadores, equipamentos e honorários; os percentuais acima são estimativas de mercado para uma visão preliminar.';
+
+    var resumo = 'Olá! Fiz a estimativa de obra no site da EG Engenharia:\n\n' +
+      'Tipo: ' + t.nome + '\nPadrão: ' + padrao + '\nÁrea: ' + area.toLocaleString('pt-BR') + ' m²\n\n' +
+      linhas.map(function (l) { return l[0] + ': ' + reais(l[1]); }).join('\n') +
+      '\nTotal estimado: ' + reais(total) + '\n\nGostaria de uma proposta.';
+    $('email').href = 'mailto:' + CONTATO + '?subject=' + encodeURIComponent('Orçamento de obra (simulador)') + '&body=' + encodeURIComponent(resumo);
+    $('resultado').hidden = false;
+    $('resultado').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  $('imprimir').addEventListener('click', function () { window.print(); });
+})();
+</script>
+</body>
+</html>

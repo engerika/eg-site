@@ -182,8 +182,8 @@ p { margin: 0; }
   transition: border-color .3s var(--ease), background-color .3s var(--ease);
 }
 .bento-cartao:hover { border-color: var(--linha-forte); background: #fdfbf9; }
-.bento-grande { grid-column: 1 / -1; min-height: 320px; justify-content: flex-start; }
-.bento-fundo { position: absolute; inset: 0; background-position: center 70%; }
+.bento-grande { grid-column: 1 / -1; min-height: 440px; justify-content: flex-end; }
+.bento-fundo { position: absolute; inset: 0; background-position: center 35%; }
 .bento-desfoque { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(to bottom, transparent 45%, #000 100%); mask-image: linear-gradient(to bottom, transparent 45%, #000 100%); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
 .bento-veu { position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 35%, rgba(var(--bg-rgb), .3) 50%, rgba(var(--bg-rgb), .75) 65%, rgba(var(--bg-rgb), .95) 80%, var(--bg) 100%); }
 .bento-conteudo { position: relative; z-index: 1; }
@@ -416,7 +416,7 @@ p { margin: 0; }
 @media (max-width: 767px) {
   .cabeca { margin-bottom: 48px; }
   .bento { grid-template-columns: 1fr; }
-  .bento-grande { min-height: 300px; }
+  .bento-grande { min-height: 400px; }
 
   .servico-img { position: relative; inset: auto; width: 100%; height: 208px; -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 35%, transparent 85%); mask-image: linear-gradient(to bottom, #000 0%, #000 35%, transparent 85%); }
   .servico-img::after { display: none; }

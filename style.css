@@ -442,3 +442,5 @@ p { margin: 0; }
   .hero-midia { transform: none; transition: none; }
   .faixa-esq, .faixa-dir, .painel-barras b::after, .vivo i, .st-andando::before, .tabela-linhas li { animation: none; }
 }
+
+.servico-acao { margin-top: 24px; }

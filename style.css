@@ -154,13 +154,13 @@ p { margin: 0; }
 .d2 { height: 38%; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .d3 { height: 55%; -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
 .hero-conteudo { position: absolute; inset: auto 0 0; z-index: 2; padding: 0 var(--lado) 48px; max-width: calc(768px + 2 * var(--lado)); }
-.hero-titulo { font-size: clamp(52px, 8.6vw, 96px); line-height: 1; letter-spacing: -.03em; margin-bottom: 40px; }
+.hero-titulo { font-size: clamp(38px, 6.2vw, 76px); line-height: 1.04; letter-spacing: -.03em; margin-bottom: 32px; max-width: 15ch; }
 .js .hero-titulo, .js .numeros > div { opacity: 0; filter: blur(24px); transform: translateY(32px); }
 .js .numeros > div { filter: blur(16px); transform: translateY(20px); }
 .hero.pronto .hero-titulo, .hero.pronto .numeros > div { opacity: 1; filter: none; transform: none; }
 .hero.pronto .hero-titulo { transition: opacity 1s var(--ease-saida), filter 1s var(--ease-saida), transform 1s var(--ease-saida); }
 .hero.pronto .numeros > div { transition: opacity .8s var(--ease-saida), filter .8s var(--ease-saida), transform .8s var(--ease-saida); transition-delay: calc(120ms + var(--i, 0) * 80ms); }
-.numeros { display: flex; flex-wrap: wrap; gap: 24px 48px; margin: 0; }
+.numeros { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 16px clamp(24px, 6vw, 64px); margin: 0; }
 .numeros div { display: flex; flex-direction: column; }
 .numeros dd { margin: 0; font: 300 clamp(30px, 3.6vw, 36px)/1.1 var(--fonte); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .numeros dt { margin-top: 4px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--texto-fraco); }
@@ -443,4 +443,6 @@ p { margin: 0; }
   .faixa-esq, .faixa-dir, .painel-barras b::after, .vivo i, .st-andando::before, .tabela-linhas li { animation: none; }
 }
 
-.servico-acao { margin-top: 24px; }
+.servico-texto .servico-acao { display: inline-flex; margin-top: 32px; }
+.servico-dados { flex-wrap: wrap; gap: 16px 48px; }
+@media (max-width: 480px) { .numeros dt { font-size: 10px; letter-spacing: .08em; } .servico-texto .servico-acao { width: 100%; justify-content: center; } }

@@ -20,6 +20,7 @@ o brief cinematográfico da marca (`projetodesign/brief-landing-cinematografica.
   ficam no topo do `<script>` de cada página: CUB do Sinduscon-SP (sem desoneração, mês em
   `REFERENCIA`), acréscimos da obra, R$/m² de projeto e fator de reforma. Atualizar o CUB =
   trocar os valores e o mês.
+- `totem/` — painel do totem de toque do estande da Reserva da Mata ([`totem/README.md`](totem/README.md)).
 - `Dockerfile`, `deploy/nginx.conf`, `deploy/cabecalhos.conf` — como o Coolify monta e serve o site
   (nginx; o HTTPS é do Traefik do Coolify). `www` redireciona para o domínio principal.
 

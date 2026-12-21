@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#04281c">
+<title>Reserva da Mata Barueri</title>
+<style>
+@font-face{font-family:Manrope;src:url(fonts/manrope-latin-wght-normal.woff2) format("woff2");font-weight:200 800;font-display:block}
+:root{--fundo:#04281c;--verde:#00664f;--ouro:#c9a25a;--claro:#f3f5f4;
+ /* unidade: 1% da largura do totem, com teto para telas deitadas */
+ --u:min(1vw,.5625vh)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;background:var(--fundo);color:#fff;font-family:Manrope,system-ui,sans-serif;
+ user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:calc(var(--u)*.5) solid var(--ouro);outline-offset:calc(var(--u)*.4)}
+#inicio{height:100%;display:flex;flex-direction:column;touch-action:none}
+#palco{flex:1;min-height:0;position:relative;overflow:hidden;background:#04281c}
+#palco video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;opacity:0;pointer-events:none}
+#palco video.on{opacity:1}
+#palco video.inteiro{object-fit:contain;object-position:center}
+#menu{padding:calc(var(--u)*2.8) calc(var(--u)*4) 0;display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*1.8);width:100%;max-width:calc(var(--u)*130);margin:0 auto}
+#menu button{min-height:calc(var(--u)*11);padding:calc(var(--u)*1.5) calc(var(--u)*3);border-radius:calc(var(--u)*1.6);
+ background:var(--verde);font-size:calc(var(--u)*3.1);font-weight:600;line-height:1.2;text-align:left}
+#menu button:first-child{grid-column:1/-1;min-height:calc(var(--u)*13);background:var(--claro);color:#04281c;font-size:calc(var(--u)*4.4);font-weight:700}
+#menu button:active{background:var(--ouro);color:#04281c}
+footer{position:relative;padding:calc(var(--u)*2) calc(var(--u)*14) calc(var(--u)*2.4) calc(var(--u)*4);font-size:calc(var(--u)*1.75);line-height:1.4;color:#c5d3cd;min-height:calc(var(--u)*8)}
+#canto{position:absolute;right:0;bottom:0;width:calc(var(--u)*13);height:calc(var(--u)*8);background:transparent}
+#conteudo{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--fundo)}
+#conteudo iframe{flex:1;width:100%;border:0;background:#fff}
+#barra{display:flex;align-items:center;gap:calc(var(--u)*3);padding:calc(var(--u)*1.8) calc(var(--u)*4)}
+#voltar{min-height:calc(var(--u)*9.5);padding:0 calc(var(--u)*5);border-radius:calc(var(--u)*1.6);background:var(--claro);color:#04281c;font-size:calc(var(--u)*3.3);font-weight:700;white-space:nowrap}
+#titulo{font-size:calc(var(--u)*2.8);font-weight:600;line-height:1.25}
+#aviso{position:absolute;inset:0;z-index:-1;display:grid;place-items:center;font-size:calc(var(--u)*3)}
+.capa{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:rgba(2,20,14,.82)}
+.caixa{width:calc(var(--u)*76);padding:calc(var(--u)*6);border-radius:calc(var(--u)*2.4);background:var(--claro);color:#04281c;text-align:center}
+.caixa h2{font-size:calc(var(--u)*5.2);line-height:1.15;font-weight:700}
+.caixa p{font-size:calc(var(--u)*3);margin:calc(var(--u)*2) 0 calc(var(--u)*4)}
+.caixa .ok{width:100%;min-height:calc(var(--u)*12);border-radius:calc(var(--u)*1.6);background:var(--verde);color:#fff;font-size:calc(var(--u)*3.6);font-weight:700}
+#teclas{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*1.6)}
+#teclas button{min-height:calc(var(--u)*11);border-radius:calc(var(--u)*1.4);background:#dfe7e3;font-size:calc(var(--u)*4);font-weight:600}
+#teclas button:active{background:var(--ouro)}
+</style>
+</head>
+<body>
+<main id="inicio">
+  <div id="palco" aria-hidden="true"><video muted playsinline></video><video muted playsinline></video></div>
+  <nav id="menu" aria-label="Conteúdos"></nav>
+  <footer><span id="legal"></span><button id="canto" tabindex="-1" aria-label="Acesso da equipe"></button></footer>
+</main>
+<section id="conteudo" hidden>
+  <div id="barra"><button id="voltar">Voltar ao início</button><div id="titulo"></div></div>
+</section>
+<div id="pergunta" class="capa" hidden role="dialog" aria-modal="true" aria-labelledby="pt"><div class="caixa">
+  <h2 id="pt">Você ainda está aí?</h2><p>Voltando ao início em <b id="conta"></b> segundos.</p><button class="ok" id="continuar">Continuar vendo</button></div></div>
+<div id="saida" class="capa" hidden role="dialog" aria-modal="true" aria-labelledby="st"><div class="caixa">
+  <h2 id="st">Senha da equipe</h2><p id="pontos">&nbsp;</p><div id="teclas"></div></div></div>
+<script src="config.js"></script>
+<script>
+(()=>{
+const T=window.TOTEM,$=s=>document.querySelector(s);
+$('#legal').textContent=[T.registro,'Imagens e plantas meramente ilustrativas.'].filter(Boolean).join(' ');
+
+/* ---------- vídeos em sequência ---------- */
+const V=[...document.querySelectorAll('video')];let vi=0,frente=0,erros=0;
+const cache={};
+// Baixa o vídeo inteiro uma vez: depois disso ele continua tocando mesmo se a internet cair.
+async function fonte(a){
+  if(!cache[a])cache[a]=fetch(a).then(r=>{if(!r.ok)throw r.status;return r.blob()}).then(b=>URL.createObjectURL(b));
+  try{return await cache[a]}catch(e){delete cache[a];return a}
+}
+async function preparar(el,i){const v=T.videos[i%T.videos.length];el.src=await fonte(v.arquivo);el.classList.toggle('inteiro',!!v.inteiro);el.load()}
+function tocar(){if($('#conteudo').hidden)V[frente].play().catch(()=>{})}
+async function comecar(){
+  if(!T.videos.length)return;
+  if(T.videos.length===1)V[0].loop=true;
+  await preparar(V[0],0);V[0].classList.add('on');tocar();
+  if(T.videos.length>1)preparar(V[1],1);
+}
+V.forEach((el,k)=>{
+  const proximo=()=>{
+    if(k!==frente||T.videos.length<2)return;
+    vi++;frente=1-k;V[frente].classList.add('on');el.classList.remove('on');tocar();preparar(el,vi+1);
+  };
+  el.addEventListener('ended',()=>{erros=0;proximo()});
+  el.addEventListener('error',()=>{if(k!==frente)return;erros++;setTimeout(()=>T.videos.length>1&&erros<T.videos.length?proximo():preparar(el,vi).then(tocar),erros>3?30000:2000)});
+});
+comecar();
+// Vigia: se o vídeo parar por qualquer motivo, manda tocar de novo.
+setInterval(()=>{if($('#conteudo').hidden&&V[frente].paused)tocar()},4000);
+
+/* ---------- botões e conteúdo ---------- */
+let quadro=null,relogio=null,contagem=null;
+T.botoes.forEach(b=>{
+  const e=document.createElement('button');e.textContent=b.titulo;e.onclick=()=>abrir(b);$('#menu').append(e);
+  // Site de outro endereço: o botão some enquanto o site não responde, para ninguém cair numa tela de erro.
+  if(new URL(b.url,location.href).origin===location.origin)return;
+  e.hidden=true;
+  const conferir=()=>{ // AbortController, e não AbortSignal.timeout: navegador de totem costuma ser antigo
+    const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
+    fetch(b.url,{mode:'no-cors',cache:'no-store',signal:c.signal}).then(()=>e.hidden=false,()=>e.hidden=true).then(()=>clearTimeout(t));
+  };
+  conferir();setInterval(conferir,300000);
+});
+// Uma vez por dia, com a tela parada no vídeo e a internet no ar, recarrega para pegar o que foi publicado.
+const aberta=Date.now();let ultimoToque=Date.now();
+document.addEventListener('pointerdown',()=>ultimoToque=Date.now(),true);
+setInterval(async()=>{
+  const parada=()=>$('#conteudo').hidden&&$('#saida').hidden&&Date.now()-ultimoToque>600000;
+  if(Date.now()-aberta<86400000||!parada())return;
+  try{if((await fetch(location.pathname,{cache:'no-store'})).ok&&parada())location.reload()}catch(e){}
+},600000);
+function abrir(b){
+  if(b.iframe===false){location.href=b.url;return}
+  quadro=document.createElement('iframe');
+  // Sem allow-popups e sem allow-top-navigation: nenhum link do site consegue abrir aba nova nem tirar o totem desta página.
+  quadro.sandbox='allow-scripts allow-same-origin allow-forms allow-pointer-lock';
+  quadro.allow='autoplay; accelerometer; gyroscope; magnetometer; xr-spatial-tracking';
+  quadro.title=b.titulo;quadro.src=b.url;
+  $('#titulo').textContent=b.titulo;$('#conteudo').append(quadro);$('#conteudo').hidden=false;$('#inicio').inert=true;
+  V[frente].pause();armar();
+}
+function fechar(){
+  clearTimeout(relogio);clearInterval(contagem);$('#pergunta').hidden=true;
+  if(quadro){quadro.remove();quadro=null}
+  $('#conteudo').hidden=true;$('#inicio').inert=false;tocar();
+}
+// O toque dentro de outro site não é visível para esta página, por isso a volta é por pergunta, não por "tempo sem toque".
+function armar(){clearTimeout(relogio);relogio=setTimeout(perguntar,T.segundosAtePerguntar*1000)}
+function perguntar(){
+  let s=T.segundosParaResponder;$('#conta').textContent=s;$('#pergunta').hidden=false;
+  contagem=setInterval(()=>{$('#conta').textContent=--s;if(s<=0)fechar()},1000);
+}
+$('#voltar').onclick=fechar;
+$('#continuar').onclick=()=>{clearInterval(contagem);$('#pergunta').hidden=true;armar()};
+
+/* ---------- tela cheia, tela acesa, saída da equipe ---------- */
+let liberado=false,trava=null;
+function cheia(){if(!liberado&&!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}
+async function acesa(){try{if(!trava||trava.released)trava=await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('click',()=>{cheia();acesa()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){acesa();tocar()}});
+acesa();
+document.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('gesturestart',e=>e.preventDefault());
+let toques=[],dig='',some=null;
+$('#canto').onclick=()=>{const a=Date.now();toques=toques.filter(t=>a-t<3000).concat(a);if(toques.length>=5){toques=[];dig='';pontos();$('#saida').hidden=false;prazo()}};
+const prazo=()=>{clearTimeout(some);some=setTimeout(()=>$('#saida').hidden=true,15000)};
+const pontos=t=>$('#pontos').textContent=t||'●'.repeat(dig.length)||'\u00a0';
+[1,2,3,4,5,6,7,8,9,'Fechar',0,'Apagar'].forEach(k=>{const b=document.createElement('button');b.textContent=k;b.onclick=e=>{
+  prazo();
+  if(k==='Fechar'){$('#saida').hidden=true;return}
+  if(k==='Apagar')dig=dig.slice(0,-1);else dig+=k;
+  pontos();
+  if(dig.length>=T.senhaSaida.length){
+    if(dig===T.senhaSaida){
+      e.stopPropagation();$('#saida').hidden=true;liberado=true;
+      if(document.fullscreenElement)document.exitFullscreen();
+      setTimeout(()=>liberado=false,300000); // 5 min para a equipe mexer; depois o próximo toque volta à tela cheia
+    }else{dig='';pontos('Senha incorreta')}
+  }};$('#teclas').append(b)});
+})();
+</script>
+</body>
+</html>

@@ -13,7 +13,8 @@ página de outro endereço (`X-Frame-Options: SAMEORIGIN`).
   aí?" e, sem resposta em 20 segundos, volta ao vídeo.
 - Botão de site de fora só aparece enquanto o site responde (conferido a cada 5 min).
   Isso não detecta site que responde com erro ou recusa a moldura: testar botão novo.
-- O vídeo é baixado inteiro uma vez; continua tocando se a internet cair.
+- O vídeo começa enquanto baixa, com uma foto (`capa`) até o primeiro quadro. Depois de
+  baixado inteiro, continua tocando se a internet cair.
 - A página se recarrega uma vez por dia, parada, para pegar o que foi publicado.
 - Saída da equipe: 5 toques no canto inferior direito e a senha de `config.js`. O arquivo
   é público; o bloqueio de verdade é o PIN do Fully Kiosk.

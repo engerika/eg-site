@@ -18,7 +18,7 @@ html,body{height:100%;overflow:hidden;background:var(--fundo);color:#fff;font-fa
 button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:calc(var(--u)*.5) solid var(--ouro);outline-offset:calc(var(--u)*.4)}
 #inicio{height:100%;display:flex;flex-direction:column;touch-action:none}
-#palco{flex:1;min-height:0;position:relative;overflow:hidden;background:#04281c}
+#palco{flex:1;min-height:0;position:relative;overflow:hidden;background:#04281c center top/cover no-repeat}
 #palco video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;opacity:0;pointer-events:none}
 #palco video.on{opacity:1}
 #palco video.inteiro{object-fit:contain;object-position:center}
@@ -66,27 +66,40 @@ $('#legal').textContent=[T.registro,'Imagens e plantas meramente ilustrativas.']
 
 /* ---------- vídeos em sequência ---------- */
 const V=[...document.querySelectorAll('video')];let vi=0,frente=0,erros=0;
-const cache={};
+const cache={},pronto={};
 // Baixa o vídeo inteiro uma vez: depois disso ele continua tocando mesmo se a internet cair.
-async function fonte(a){
-  if(!cache[a])cache[a]=fetch(a).then(r=>{if(!r.ok)throw r.status;return r.blob()}).then(b=>URL.createObjectURL(b));
-  try{return await cache[a]}catch(e){delete cache[a];return a}
+function baixar(a){
+  if(!cache[a])cache[a]=fetch(a).then(r=>{if(!r.ok)throw r.status;return r.blob()}).then(b=>pronto[a]=URL.createObjectURL(b)).catch(e=>{delete cache[a];throw e});
+  return cache[a];
 }
-async function preparar(el,i){const v=T.videos[i%T.videos.length];el.src=await fonte(v.arquivo);el.classList.toggle('inteiro',!!v.inteiro);el.load()}
+// "ja": não espera o download; toca direto do servidor enquanto o arquivo chega.
+async function preparar(el,i,ja){
+  const v=T.videos[i%T.videos.length];let src=pronto[v.arquivo]||v.arquivo;
+  if(!ja)try{src=await baixar(v.arquivo)}catch(e){}
+  if(v.capa)el.poster=v.capa;else el.removeAttribute('poster');
+  el.src=src;el.classList.toggle('inteiro',!!v.inteiro);el.load();
+}
 function tocar(){if($('#conteudo').hidden)V[frente].play().catch(()=>{})}
 async function comecar(){
   if(!T.videos.length)return;
-  if(T.videos.length===1)V[0].loop=true;
-  await preparar(V[0],0);V[0].classList.add('on');tocar();
-  if(T.videos.length>1)preparar(V[1],1);
+  const um=T.videos.length===1,p=T.videos[0];
+  if(p.capa&&!p.inteiro)$('#palco').style.backgroundImage=`url("${p.capa}")`; // foto no lugar da tela escura
+  if(um)V[0].loop=true;
+  await preparar(V[0],0,true);V[0].classList.add('on');tocar();
+  // A cópia completa só começa a descer com o vídeo já fluindo (ou após 1 min), para não disputar a internet com ele.
+  await Promise.race([new Promise(ok=>V[0].addEventListener('canplaythrough',ok,{once:true})),new Promise(ok=>setTimeout(ok,60000))]);
+  if(!um){baixar(p.arquivo).catch(()=>{});preparar(V[1],1);return}
+  for(;;){try{await baixar(p.arquivo);break}catch(e){await new Promise(ok=>setTimeout(ok,30000))}}
+  V[1].loop=true;await preparar(V[1],0);V[0].loop=false; // no fim desta volta, passa para a cópia baixada
 }
 V.forEach((el,k)=>{
   const proximo=()=>{
-    if(k!==frente||T.videos.length<2)return;
+    if(k!==frente)return;
+    if(T.videos.length<2){frente=1-k;V[frente].classList.add('on');el.classList.remove('on');tocar();el.removeAttribute('src');el.load();return}
     vi++;frente=1-k;V[frente].classList.add('on');el.classList.remove('on');tocar();preparar(el,vi+1);
   };
   el.addEventListener('ended',()=>{erros=0;proximo()});
-  el.addEventListener('error',()=>{if(k!==frente)return;erros++;setTimeout(()=>T.videos.length>1&&erros<T.videos.length?proximo():preparar(el,vi).then(tocar),erros>3?30000:2000)});
+  el.addEventListener('error',()=>{if(k!==frente)return;erros++;setTimeout(()=>T.videos.length>1&&erros<T.videos.length?proximo():preparar(el,vi,true).then(tocar),erros>3?30000:2000)});
 });
 comecar();
 // Vigia: se o vídeo parar por qualquer motivo, manda tocar de novo.

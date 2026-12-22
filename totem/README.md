@@ -29,8 +29,10 @@ como veio. Não desinstalar nem restaurar o totem de fábrica.
 **2. FreeKiosk 2.2.0** (gratuito, código aberto, `RushB-fr/freekiosk`), instalado pelo APK:
 - Geral: URL `https://egenharia.com.br/totem/`, PIN próprio (o de fábrica é público:
   nunca deixar), recarregar em caso de erro.
-- Segurança: modo bloqueio, abrir ao ligar, FreeKiosk como tela inicial (launcher padrão),
-  filtro de URLs **desligado** (bloquearia os sites de fora).
+- Segurança: abrir ao ligar **ligado**; Modo Quiosque e launcher padrão **desligados** (ver
+  "Risco conhecido"); filtro de URLs **desligado** (bloquearia os sites de fora).
+- Tela: brilho em **5%**. Neste aparelho o brilho é **invertido**: em 100% a tela apaga.
+- Avançado: REST API **desligada** (sem senha, comanda o totem pelo Wi-Fi do estande).
 - Android: permissão "Sobrepor a outros apps".
 - Retorno por inatividade **desligado**: a página já faz isso, perguntando antes.
 - "Sempre carregar da rede" **desligado**: baixaria o vídeo de novo a cada recarga.
@@ -40,11 +42,28 @@ recarrega a página e muda as configurações do FreeKiosk. **Cuidado:** "Enviar
 dispositivo" grava por cima do totem, inclusive campo em branco. Antes de enviar, conferir a
 URL (aba Geral) e a aba Segurança.
 
+## Risco conhecido: pode travar ao ligar
+
+Em 22/12 o FreeKiosk foi ativado como Device Owner (dono do aparelho). Depois disso, o totem
+passou a ficar preso na animação do Android (bolinhas coloridas) ao ligar, com o painel rodando
+atrás, sem toque. A ligação com o Device Owner é provável, não provada: desligar o Modo Quiosque
+e o launcher padrão não resolveu. O Device Owner **continua ativo**, por decisão da Erika.
+
+- **Não desligar o totem** e **não usar "Reiniciar" na nuvem**.
+- **Para destravar:** teclado USB no totem e segurar **Enter**. Funcionou uma vez; não foi
+  testado de novo. O teclado fica no estande. Se abrir o navegador, abrir o app FreeKiosk.
+- **Correção provável, não feita:** no totem, 5 toques + PIN > Avançado > Ações > Remover
+  Device Owner. Apaga as configurações do FreeKiosk (refazer PIN, URL e nuvem). Só com alguém
+  no local, com teclado, e com a depuração USB ligada até o teste da tomada passar.
+- Com o Modo Quiosque desligado, o visitante pode sair do painel: abrir o app FreeKiosk.
+
 ## Se der problema
 
 | Sintoma | O que fazer |
 |---|---|
-| Tela travada | Tirar da tomada, esperar 10 segundos, ligar; volta sozinho |
+| Bolinhas coloridas por mais de 5 minutos | Teclado USB, segurar Enter (ver acima) |
+| Tela preta depois de mexer no brilho | Brilho invertido: voltar para 5% na nuvem |
+| Painel travado | "Recarregar página" na nuvem. Tirar da tomada só em último caso, com o teclado à mão |
 | Tela azul "FreeKiosk / Começar a configuração" | Falta a URL: preencher na nuvem e enviar, ou no próprio totem |
 | Foto da fachada parada, sem vídeo | Internet lenta ou vídeo com defeito: abrir o arquivo do vídeo no navegador |
 | Offline na nuvem | Conferir o Wi-Fi do estande; trocar a senha da rede exige ir ao local |

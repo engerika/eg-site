@@ -66,10 +66,10 @@ $('#legal').textContent=[T.registro,'Imagens e plantas meramente ilustrativas.']
 
 /* ---------- vídeos em sequência ---------- */
 const V=[...document.querySelectorAll('video')];let vi=0,frente=0,erros=0;
-const cache={},pronto={};
+const cache={},pronto={};let descendo=null;
 // Baixa o vídeo inteiro uma vez: depois disso ele continua tocando mesmo se a internet cair.
 function baixar(a){
-  if(!cache[a])cache[a]=fetch(a).then(r=>{if(!r.ok)throw r.status;return r.blob()}).then(b=>pronto[a]=URL.createObjectURL(b)).catch(e=>{delete cache[a];throw e});
+  if(!cache[a])cache[a]=fetch(a,{signal:(descendo=new AbortController()).signal}).then(r=>{if(!r.ok)throw r.status;return r.blob()}).then(b=>pronto[a]=URL.createObjectURL(b)).catch(e=>{delete cache[a];throw e});
   return cache[a];
 }
 // "ja": não espera o download; toca direto do servidor enquanto o arquivo chega.
@@ -89,7 +89,11 @@ async function comecar(){
   // A cópia completa só começa a descer com o vídeo já fluindo (ou após 1 min), para não disputar a internet com ele.
   await Promise.race([new Promise(ok=>V[0].addEventListener('canplaythrough',ok,{once:true})),new Promise(ok=>setTimeout(ok,60000))]);
   if(!um){baixar(p.arquivo).catch(()=>{});preparar(V[1],1);return}
-  for(;;){try{await baixar(p.arquivo);break}catch(e){await new Promise(ok=>setTimeout(ok,30000))}}
+  // Com um conteúdo aberto, o download para (abrir() corta) e só recomeça de volta no início: a internet fica para o visitante.
+  for(;;){
+    while(!$('#conteudo').hidden)await new Promise(ok=>setTimeout(ok,5000));
+    try{await baixar(p.arquivo);break}catch(e){await new Promise(ok=>setTimeout(ok,30000))}
+  }
   V[1].loop=true;await preparar(V[1],0);V[0].loop=false; // no fim desta volta, passa para a cópia baixada
 }
 V.forEach((el,k)=>{
@@ -107,10 +111,11 @@ setInterval(()=>{if($('#conteudo').hidden&&V[frente].paused)tocar()},4000);
 
 /* ---------- botões e conteúdo ---------- */
 let quadro=null,relogio=null,contagem=null;
+const guardados=new Map(); // páginas nossas: ficam carregadas, escondidas, para abrir na hora
 T.botoes.forEach(b=>{
   const e=document.createElement('button');e.textContent=b.titulo;e.onclick=()=>abrir(b);$('#menu').append(e);
   // Site de outro endereço: o botão some enquanto o site não responde, para ninguém cair numa tela de erro.
-  if(new URL(b.url,location.href).origin===location.origin)return;
+  if(new URL(b.url,location.href).origin===location.origin){if(b.iframe!==false)setTimeout(()=>{if(!guardados.has(b)&&!quadro)guardados.set(b,moldura(b))},4000);return}
   e.hidden=true;
   const conferir=()=>{ // AbortController, e não AbortSignal.timeout: navegador de totem costuma ser antigo
     const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
@@ -126,19 +131,31 @@ setInterval(async()=>{
   if(Date.now()-aberta<86400000||!parada())return;
   try{if((await fetch(location.pathname,{cache:'no-store'})).ok&&parada())location.reload()}catch(e){}
 },600000);
-function abrir(b){
-  if(b.iframe===false){location.href=b.url;return}
-  quadro=document.createElement('iframe');
+function moldura(b){
+  const quadro=document.createElement('iframe');
   // Sem allow-popups e sem allow-top-navigation: nenhum link do site consegue abrir aba nova nem tirar o totem desta página.
   quadro.sandbox='allow-scripts allow-same-origin allow-forms allow-pointer-lock';
   quadro.allow='autoplay; accelerometer; gyroscope; magnetometer; xr-spatial-tracking';
-  quadro.title=b.titulo;quadro.src=b.url;
-  $('#titulo').textContent=b.titulo;$('#conteudo').append(quadro);$('#conteudo').hidden=false;$('#inicio').inert=true;
+  quadro.title=b.titulo;quadro.src=b.url;quadro.hidden=true;$('#conteudo').append(quadro);
+  return quadro;
+}
+function abrir(b){
+  if(b.iframe===false){location.href=b.url;return}
+  if(descendo)descendo.abort();
+  quadro=guardados.get(b);
+  // Página guardada que não carregou (Wi-Fi caiu, servidor reiniciando): joga fora e abre de novo.
+  if(quadro){const d=quadro.contentDocument;if(!d||(d.readyState==='complete'&&!d.title)){quadro.remove();guardados.delete(b);quadro=null}}
+  if(!quadro){quadro=moldura(b);if(new URL(b.url,location.href).origin===location.origin)guardados.set(b,quadro)}
+  quadro.hidden=false;
+  $('#titulo').textContent=b.titulo;$('#conteudo').hidden=false;$('#inicio').inert=true;
   V[frente].pause();armar();
 }
 function fechar(){
   clearTimeout(relogio);clearInterval(contagem);$('#pergunta').hidden=true;
-  if(quadro){quadro.remove();quadro=null}
+  if(quadro){
+    const b=[...guardados].find(g=>g[1]===quadro);quadro.remove();quadro=null;
+    if(b)guardados.set(b[0],moldura(b[0])); // página nova, limpa, para o próximo visitante
+  }
   $('#conteudo').hidden=true;$('#inicio').inert=false;tocar();
 }
 // O toque dentro de outro site não é visível para esta página, por isso a volta é por pergunta, não por "tempo sem toque".

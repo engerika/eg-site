@@ -17,25 +17,43 @@ página de outro endereço (`X-Frame-Options: SAMEORIGIN`).
   baixado inteiro, continua tocando se a internet cair.
 - A página se recarrega uma vez por dia, parada, para pegar o que foi publicado.
 - Saída da equipe: 5 toques no canto inferior direito e a senha de `config.js`. O arquivo
-  é público; o bloqueio de verdade é o PIN do Fully Kiosk.
+  é público; o bloqueio de verdade é o PIN do app de quiosque.
 
-## No totem
+## No totem (instalado em 22/12/2026, Android 11)
 
-**1. Parar o ETV** (app de fábrica, provável causa de a tela azul voltar; a confirmar)
-1. Abrir o menu do ETV: botão direito de um mouse USB, ou a tecla voltar do controle.
-2. Configurações > configurações de função > processo guardião (功能设置 > 守护进程).
-3. Desligar o guardião e a inicialização automática (开机启动).
-4. Em configurações gerais, apagar horário de liga/desliga, se houver.
-5. Teste: Chrome aberto por 30 minutos sem a tela azul voltar.
+**1. ETV** (app de fábrica): continua instalado, mas parado. O guardião dele,
+que confere a cada 60 segundos, trazia o ETV de volta por cima da página. Em Configurações de funções > Processo de
+daemon ficaram **desligados**: 守护状态 (guardião) e 开机启动 (abrir ao ligar). O resto está
+como veio. Não desinstalar nem restaurar o totem de fábrica.
 
-**2. Fully Kiosk Browser**
-1. Instalar pela Play Store do totem. Start URL: `https://egenharia.com.br/totem/`.
-2. Ligar: reprodução automática de vídeos, manter a tela ligada, Launch on Boot e
-   recarregar em caso de erro.
-3. Ligar o Kiosk Mode, definir um PIN e aceitar o Fully como tela inicial. Anotar o PIN.
-4. Teste: tirar da tomada e ligar; tem de voltar sozinho para o vídeo.
+**2. FreeKiosk 2.2.0** (gratuito, código aberto, `RushB-fr/freekiosk`), instalado pelo APK:
+- Geral: URL `https://egenharia.com.br/totem/`, PIN próprio (o de fábrica é público:
+  nunca deixar), recarregar em caso de erro.
+- Segurança: modo bloqueio, abrir ao ligar, FreeKiosk como tela inicial (launcher padrão),
+  filtro de URLs **desligado** (bloquearia os sites de fora).
+- Android: permissão "Sobrepor a outros apps".
+- Retorno por inatividade **desligado**: a página já faz isso, perguntando antes.
+- "Sempre carregar da rede" **desligado**: baixaria o vídeo de novo a cada recarga.
+
+**3. Acesso remoto:** FreeKiosk Cloud, plano grátis (1 aparelho). Mostra se está online,
+recarrega a página e muda as configurações do FreeKiosk. **Cuidado:** "Enviar ao
+dispositivo" grava por cima do totem, inclusive campo em branco. Antes de enviar, conferir a
+URL (aba Geral) e a aba Segurança.
+
+## Se der problema
+
+| Sintoma | O que fazer |
+|---|---|
+| Tela travada | Tirar da tomada, esperar 10 segundos, ligar; volta sozinho |
+| Tela azul "FreeKiosk / Começar a configuração" | Falta a URL: preencher na nuvem e enviar, ou no próprio totem |
+| Foto da fachada parada, sem vídeo | Internet lenta ou vídeo com defeito: abrir o arquivo do vídeo no navegador |
+| Offline na nuvem | Conferir o Wi-Fi do estande; trocar a senha da rede exige ir ao local |
+| Voltou a tela do ETV | Conferir se os dois botões do ETV acima continuam desligados |
+
+Publicou mudança: Redeploy no Coolify e "Recarregar página" na nuvem (ou esperar a
+recarga diária).
 
 ## Trocar os vídeos
 
-MP4 (H.264, 1080×1920) em `video/`, listado em `config.js`. Vídeo trocado precisa de
+MP4 (H.264, 1080×1920) em `video/`, listado em `config.js`, com o 1º quadro em JPG como `capa`. Vídeo trocado precisa de
 **nome novo** (cache de 30 dias).

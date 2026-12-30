@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Reserva da Mata Barueri</title>
 <meta name="claude:search" content="Página de apresentação de um edifício residencial com duas fachadas renderizadas à noite. Cada unidade tem um ponto clicável sobre a fachada que abre um painel com andar, tipologia, áreas, fração ideal, vagas e plantas 2D, 3D e de localização no pavimento. Funciona como um espelho de vendas ou planta mapeada interativa, sem preços.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
+/* Fonte do próprio servidor: a página não espera mais o Google para aparecer */
+@font-face{font-family:Manrope;src:url(/totem/fonts/manrope-latin-wght-normal.woff2) format("woff2");font-weight:200 800;font-display:swap}
 :root{color-scheme:light dark;--g:#00634f;--g2:#0a7a62;--acc:#f2a33a;--bg:light-dark(#f4f6f5,#0c1513);--card:light-dark(#fff,#13201d);--ink:light-dark(#12201c,#e8efec);--mut:light-dark(#5a6b66,#9db0aa);--line:light-dark(#dfe6e3,#233631)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -63,7 +63,7 @@ main{max-width:1240px;margin:auto;padding:16px;display:grid;grid-template-column
 </style>
 <main>
 <section>
-<div class="stage" id="stage"><img id="fac" alt="Fachada do empreendimento" src="img/fachada-chile.jpg"></div>
+<div class="stage" id="stage"><img id="fac" alt="Fachada do empreendimento" width="2200" height="2200" sizes="(max-width:900px) 100vw, 700px" srcset="img/fachada-chile-p.jpg 1100w, img/fachada-chile.jpg 2200w" src="img/fachada-chile.jpg"></div>
 <div class="leg" aria-label="Legenda"><span><i style="background:var(--g2)"></i>Apartamentos</span><span><i style="background:#c2185b"></i>Lazer</span><span><i style="background:#5d4037"></i>Garagem</span><span><i style="background:#ef6c00"></i>Comercial</span></div>
 <p class="hint">Imagens meramente ilustrativas. Os pontos indicam a posição aproximada de cada unidade na fachada.</p>
 </section>
@@ -190,7 +190,9 @@ function plans(u){
 }
 
 function draw(){
-  $('#fac').src=`img/fachada-${fac}.jpg`;
+  // "-p" = versão leve (tela comum e miniaturas); a grande só entra em tela de alta densidade ou ao ampliar
+  const im=$('#fac'),ss=`img/fachada-${fac}-p.jpg 1100w, img/fachada-${fac}.jpg 2200w`;
+  if(im.getAttribute('srcset')!==ss){ im.srcset=ss; im.src=`img/fachada-${fac}.jpg`; }
   document.querySelectorAll('[role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.f===fac));
   $('#stage').querySelectorAll('.pt,.mk').forEach(e=>e.remove());
   $('#stage').insertAdjacentHTML('beforeend',P[fac].map(([u,x,y],i)=>`<button class="pt${u===cur?' on':''}" data-u="${u}" data-i="${i}" style="left:${x}%;top:${y}%" aria-label="Unidade ${u}">${u}</button>`).join(''));
@@ -221,7 +223,7 @@ function show(n){
    <div><small>Vagas</small><b>${esc(u.vg)}</b></div>
    <div><small>Andar</small><b>${esc(u.andar)}º</b></div>
   </div>
-  <div class="pl"><h3>Plantas</h3><div class="th">${pl.map(([s,t])=>`<button data-src="${esc(s)}" data-t="${esc(t)}"><img loading="lazy" src="${esc(s)}" alt="${esc(t)}"><span>${esc(t)}</span></button>`).join('')}</div></div>
+  <div class="pl"><h3>Plantas</h3><div class="th">${pl.map(([s,t])=>`<button data-src="${esc(s)}" data-t="${esc(t)}"><img decoding="async" src="${esc(s.replace(/\.jpg$/,'-p.jpg'))}" alt="${esc(t)}"><span>${esc(t)}</span></button>`).join('')}</div></div>
   <div class="nav"><button id="pv">← Unidade anterior</button><button id="nx">Próxima unidade →</button></div>`;
   $('#busca').value=n;
 }

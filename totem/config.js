@@ -2,8 +2,9 @@
 window.TOTEM = {
   // Vídeos tocados em sequência, em loop. Ponha os arquivos na pasta video/ e liste aqui, na ordem.
   // MP4 (H.264), na vertical 1080x1920. Para vídeo deitado, use { arquivo: "video/x.mp4", inteiro: true }.
+  // "capa" (opcional): foto mostrada enquanto o vídeo não começa, de preferência o 1º quadro dele.
   videos: [
-    { arquivo: "video/01-perspectivas.mp4" }
+    { arquivo: "video/01-perspectivas.mp4", capa: "video/01-perspectivas.jpg" }
   ],
 
   // Botão de site de fora só aparece enquanto o site responde (conferido a cada 5 minutos).
@@ -23,7 +24,7 @@ window.TOTEM = {
   segundosParaResponder: 20,
 
   // Senha da saída escondida (5 toques seguidos no canto inferior direito).
-  // Este arquivo é público: a senha evita curiosos. O bloqueio de verdade é o PIN do Fully Kiosk.
+  // Este arquivo é público: a senha evita curiosos. O bloqueio de verdade é o PIN do app de quiosque.
   senhaSaida: "706252",
 
   // Texto do registro da incorporação. Preencha com a certidão em mãos, por exemplo:

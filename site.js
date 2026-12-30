@@ -1,16 +1,10 @@
-// Comportamento do site: abertura, menu, revelação no scroll, cartões que
-// empilham, vitrine que alterna, ícones de pixels e vídeo do hero.
-// Sem dependências: o site é publicado como arquivos estáticos.
-// Tempos e medidas seguem o código-fonte da referência (v0 "modern agentic").
+// ver nota 19
 
 (function () {
   var raiz = document.documentElement;
   var semMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // ---------- Abertura (tempos da referência) ----------
-  // Letras entram (90 ms entre elas, 700 ms cada), seguram 300 ms, saem
-  // (55 ms, 450 ms); a cortina sobe em 1,3 s e o hero aparece 150 ms antes
-  // dela terminar. Só na primeira visita da sessão.
+  // ver nota 20
   var intro = document.querySelector('.intro');
   var hero = document.querySelector('.hero');
   var letras = document.querySelectorAll('.intro-marca span');
@@ -226,10 +220,7 @@
     paineis.forEach(function (p, k) { p.hidden = k !== 0; });
   });
 
-  // ---------- Ícones de pixels ----------
-  // Grade 12×12 em tons da cor do texto, animada continuamente (requestAnimationFrame),
-  // como a referência; o desenho é de obra. Para fora da tela; com movimento
-  // reduzido, fica um quadro parado.
+  // ver nota 21
   var N = 12;
   function mascara(linhas) { return linhas.map(function (l) { return l.split('').map(Number); }); }
   var PREDIO = mascara([

@@ -15,8 +15,7 @@
 </head>
 <body>
 
-<!-- ABERTURA — letras ocupam a largura da tela, entram desfocadas, saem, e a
-     cortina sobe revelando o hero. Uma vez por sessão; some com movimento reduzido. -->
+<!-- ver nota 1 -->
 <div class="intro" aria-hidden="true">
   <div class="intro-cortina"></div>
   <div class="intro-marca"><span>E</span><span>G</span><span>E</span><span>N</span><span>H</span><span>A</span><span>R</span><span>I</span><span>A</span></div>
@@ -42,8 +41,7 @@
 </header>
 
 <main>
-  <!-- HERO — imagem: assets/img/hero.jpg (horizontal, ≥2400 px).
-       Vídeo opcional por cima: assets/video/hero.mp4 (sem som, em loop, 10–20 s, até ~6 MB). -->
+  <!-- ver nota 2 -->
   <section class="hero" id="inicio">
     <div class="hero-midia img" style="--img: url('assets/img/hero.jpg')" role="img" aria-label="Projeto da EG Engenharia">
       <video class="hero-video" data-src="assets/video/hero.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>
@@ -54,7 +52,7 @@
     <div class="hero-desfoque d3" aria-hidden="true"></div>
     <div class="hero-conteudo">
       <h1 class="hero-titulo">A confiança que você precisa com a <em>excelência</em> que você merece.</h1>
-      <!-- Números das notas da Erika (desde 2015; 157+ clientes; 12+ parcerias). data-ate = número final do contador. -->
+      <!-- ver nota 3 -->
       <dl class="numeros">
         <div><dd data-ate="157" data-sufixo="+">157+</dd><dt>Clientes atendidos</dt></div>
         <div><dd data-ate="12" data-sufixo="+">12+</dd><dt>Parcerias no setor</dt></div>
@@ -63,7 +61,7 @@
     </div>
   </section>
 
-  <!-- DIFERENCIAIS (bento) — imagem do cartão grande: assets/img/bim.jpg (o modelo, objetos no terço de baixo). -->
+  <!-- ver nota 4 -->
   <section class="secao secao-primeira" id="diferenciais">
     <div class="cabeca">
       <canvas class="pixel" data-desenho="grade" aria-hidden="true"></canvas>
@@ -99,8 +97,7 @@
     </div>
   </section>
 
-  <!-- SERVIÇOS — cartões que empilham no scroll.
-       Imagens: assets/img/servico-reforma.jpg, -projeto.jpg, -obra.jpg, -credito.jpg -->
+  <!-- ver nota 5 -->
   <section class="secao" id="servicos">
     <div class="cabeca cabeca-lado">
       <div>
@@ -151,8 +148,7 @@
     </div>
   </section>
 
-  <!-- COMO TRABALHAMOS — EDITAR: texto proposto, a revisar.
-       Imagens: assets/img/etapa-01.jpg … etapa-04.jpg -->
+  <!-- ver nota 6 -->
   <section class="secao" id="processo">
     <div class="cabeca">
       <canvas class="pixel" data-desenho="escada" aria-hidden="true"></canvas>
@@ -167,8 +163,7 @@
     </ol>
   </section>
 
-  <!-- MODELO 3D — imagem grande com cartões de vidro por cima.
-       Imagem: assets/img/modelo.jpg (render do modelo, horizontal). -->
+  <!-- ver nota 7 -->
   <section class="secao" id="modelo">
     <div class="cabeca cabeca-lado">
       <div>
@@ -195,7 +190,7 @@
     </div>
   </section>
 
-  <!-- TRANSPARÊNCIA — texto e lista à esquerda; registro (exemplo) à direita. -->
+  <!-- ver nota 8 -->
   <section class="secao" id="transparencia">
     <div class="cabeca">
       <canvas class="pixel" data-desenho="grade" aria-hidden="true"></canvas>
@@ -225,8 +220,7 @@
     </div>
   </section>
 
-  <!-- ACOMPANHAMENTO — a lista alterna sozinha e o painel troca junto (dados de exemplo).
-       Imagem do slide "Fotos": assets/img/acompanhamento-fotos.jpg -->
+  <!-- ver nota 9 -->
   <section class="secao" id="acompanhamento">
     <div class="cabeca">
       <canvas class="pixel" data-desenho="planta" aria-hidden="true"></canvas>
@@ -276,11 +270,11 @@
         </div>
       </div>
     </div>
-    <!-- Portal do cliente no ar desde 17/12/2026 (login). Os fronts (diário…) aparecem lá conforme forem liberados. -->
+    <!-- ver nota 10 -->
     <p class="acessos">Já é cliente? <a href="https://portal.egenharia.com.br/">Entre na Área do Cliente</a>. Ainda não tem acesso? <a href="#contato">Fale com a gente</a>.</p>
   </section>
 
-  <!-- FAIXAS — duas linhas rolando em sentidos opostos. Parceiros confirmados pela Erika em 16/12. -->
+  <!-- ver nota 11 -->
   <section class="faixas" aria-label="O que fazemos e parcerias">
     <div class="faixa faixa-esq">
       <ul><li>Reforma</li><li>ART</li><li>Laudo</li><li>Projeto BIM 3D</li><li>Compatibilização</li><li>AVCB</li><li>Usucapião</li><li>Orçamento</li><li>Diário de obra</li><li>Construção</li><li>Crédito MCF</li></ul>
@@ -292,7 +286,7 @@
     </div>
   </section>
 
-  <!-- OBRAS EM ANDAMENTO — contador e lista. EDITAR: número real; a lista é EXEMPLO até ligar no banco. -->
+  <!-- ver nota 12 -->
   <section class="secao" id="obras">
     <div class="ao-vivo">
       <div>
@@ -316,7 +310,7 @@
     </div>
   </section>
 
-  <!-- SIMULADORES — páginas em simuladores/ (JS puro, rodam no navegador; nada é enviado). -->
+  <!-- ver nota 13 -->
   <section class="secao" id="ferramentas">
     <div class="cabeca cabeca-centro">
       <canvas class="pixel" data-desenho="escada" aria-hidden="true"></canvas>
@@ -348,7 +342,7 @@
     </div>
   </section>
 
-  <!-- SOBRE — texto proposto a partir das notas da Erika, a revisar. Imagem: assets/img/sobre.jpg (render de projeto, 4:5). -->
+  <!-- ver nota 14 -->
   <section class="secao" id="sobre">
     <div class="sobre">
       <div class="sobre-img img revelar" style="--img: url('assets/img/sobre.jpg')"></div>
@@ -366,8 +360,7 @@
     </div>
   </section>
 
-  <!-- CONTATO — imagem de fundo: assets/img/contato.jpg (presa ao pé, some em desfoque).
-       O formulário abre o e-mail da pessoa já preenchido (sem servidor). -->
+  <!-- ver nota 15 -->
   <section class="contato" id="contato">
     <div class="contato-img img" style="--img: url('assets/img/contato.jpg')" aria-hidden="true"></div>
     <div class="contato-desfoque" aria-hidden="true"></div>

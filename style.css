@@ -1,8 +1,4 @@
-/* EG Engenharia — site institucional.
-   Cores da marca vêm de projetodesign/tokens.css (Preset A); proporções, raios,
-   tempos e ritmo de texto seguem o código-fonte da referência aprovada pela Erika
-   (v0 "modern agentic"). Cinzas de texto ficam no mínimo AA (4,5:1) — a
-   referência usa cinzas mais claros, que reprovam. */
+/* ver nota 16 */
 
 :root {
   --bg: #f4efe9;
@@ -194,7 +190,7 @@ p { margin: 0; }
 .bento-grande h3 { font-size: 20px; margin-bottom: 12px; }
 .bento-cartao p { max-width: 38ch; font-size: 14px; line-height: 1.65; color: var(--texto-suave); }
 
-/* ---------- Serviços: cartões que empilham (valores da referência) ---------- */
+/* ver nota 17 */
 .servicos { display: flex; flex-direction: column; perspective: 1400px; perspective-origin: 50% 0; }
 .servico-pilha { position: sticky; top: calc(80px + var(--n, 0) * 16px); z-index: calc(10 + var(--n, 0)); margin-bottom: 16px; }
 .servico {
@@ -401,7 +397,7 @@ p { margin: 0; }
   .nav-links {
     position: absolute; top: calc(100% + 8px); left: 0; right: 0;
     flex-direction: column; gap: 0; margin: 0; padding: 8px; border-radius: var(--raio);
-    /* Mais opaco que a referência para o texto de baixo virar só mancha de cor. */
+    /* ver nota 18 */
     background: rgba(var(--bg-rgb), .86);
     -webkit-backdrop-filter: blur(28px) saturate(1.3); backdrop-filter: blur(28px) saturate(1.3);
     border: 1px solid rgba(42, 27, 20, .06); box-shadow: var(--sombra-barra);

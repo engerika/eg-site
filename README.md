@@ -8,9 +8,8 @@ o brief cinematográfico da marca (`projetodesign/brief-landing-cinematografica.
 
 ## Arquivos
 
-- `index.html` — a página inteira. O conteúdo editável está marcado com
-  `<!-- EDITAR -->`: números do hero, texto do "Sobre", etapas, links da Área
-  do Cliente, parcerias.
+- `index.html` — a página inteira. Os comentários `ver nota N` (também em `style.css`
+  e `site.js`) apontam para um arquivo de notas fora deste repositório.
 - `style.css` — visual, com os tokens de `projetodesign/tokens.css` (Preset A).
 - `site.js` — abertura, menu, revelação no scroll e vídeo do hero. Sem dependências.
 - `assets/img/`, `assets/video/` — fotos e vídeo (lista abaixo).
